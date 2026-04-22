@@ -192,11 +192,11 @@ class DemandSource(object):
 
 	@property
 	def type(self):
-		return self._type
+		pass
 
 	@type.setter
 	def type(self, value):
-		self._type = value
+		pass
 
 	@property
 	def mean(self):
@@ -204,16 +204,11 @@ class DemandSource(object):
 		set but is calculated from other parameters, returns the calculated mean.
 		If neither is true, return ``None``.
 		"""
-		if self._mean is not None:
-			return self._mean
-		elif self.type in ('UC', 'UD', 'NB', 'CD'):
-			return self.demand_distribution.mean()
-		else:
-			return None
+		pass
 
 	@mean.setter
 	def mean(self, value):
-		self._mean = value
+		pass
 
 	@property
 	def standard_deviation(self):
@@ -221,72 +216,67 @@ class DemandSource(object):
 		set but is calculated from other parameters, returns the calculated standard deviation.
 		If neither is true, return ``None``.
 		"""
-		if self._standard_deviation is not None:
-			return self._standard_deviation
-		elif self.type in ('P', 'UC', 'UD', 'NB', 'CD'):
-			return self.demand_distribution.std()
-		else:
-			return None
+		pass
 
 	@standard_deviation.setter
 	def standard_deviation(self, value):
-		self._standard_deviation = value
+		pass
 
 	@property
 	def demand_list(self):
-		return self._demand_list
+		pass
 
 	@demand_list.setter
 	def demand_list(self, value):
-		self._demand_list = value
+		pass
 
 	@property
 	def probabilities(self):
-		return self._probabilities
+		pass
 
 	@probabilities.setter
 	def probabilities(self, value):
-		self._probabilities = value
+		pass
 
 	@property
 	def lo(self):
-		return self._lo
+		pass
 
 	@lo.setter
 	def lo(self, value):
-		self._lo = value
+		pass
 
 	@property
 	def hi(self):
-		return self._hi
+		pass
 
 	@hi.setter
 	def hi(self, value):
-		self._hi = value
+		pass
 
 	@property
 	def n(self):
-		return self._n
+		pass
 
 	@n.setter
 	def n(self, value):
-		self._n = value
+		pass
 
 	@property
 	def p(self):
-		return self._p
+		pass
 
 	@p.setter
 	def p(self, value):
-		self._p = value
+		pass
 
 	@property
 	def round_to_int(self):
-		return self._round_to_int
+		pass
 
 	@round_to_int.setter
 	def round_to_int(self, value):
-		self._round_to_int = value
+		pass
 
 	# READ-ONLY PROPERTIES
 	@property
@@ -295,28 +285,7 @@ class DemandSource(object):
 		``scipy.stats.rv_discrete`` object. Returns ``None`` if demand source ``type`` is ``'D'``.
 		Read only.
 		"""
-		# Check that the appropriate parameters have been set. If not, raise an exception.
-		self.validate_parameters()
-
-		if self.type is None:
-			distribution = None
-		elif self.type == 'N':
-			distribution = scipy.stats.norm(self.mean, self.standard_deviation)
-		elif self.type == 'P':
-			distribution = scipy.stats.poisson(self.mean)
-		elif self.type == 'UD':
-			distribution = scipy.stats.randint(self.lo, self.hi+1)
-		elif self.type == 'UC':
-			distribution = scipy.stats.uniform(self.lo, self.hi - self.lo)
-		elif self.type == 'NB':
-			distribution = scipy.stats.nbinom(self.n, self.p)
-		elif self.type == 'CD':
-			distribution = scipy.stats.rv_discrete(name='custom',
-												   values=(self.demand_list, self.probabilities))
-		else:
-			distribution = None
-
-		return distribution
+		pass
 	
 	@property
 	def is_discrete(self):
@@ -329,7 +298,7 @@ class DemandSource(object):
 		bool
 			``True`` if the distribution is discrete, ``False`` if it is continuous.
 		"""
-		return self.type in ('P', 'UD', 'CD', 'NB', 'D')
+		pass
 	
 
 	# SPECIAL MEMBERS
@@ -396,44 +365,7 @@ class DemandSource(object):
 		"""Check that appropriate parameters have been provided for the given
 		demand type. Raise an exception if not.
 		"""
-		if self.type not in ALLOWABLE_TYPES: raise AttributeError(f"Valid type in {ALLOWABLE_TYPES} must be provided")
-
-		# Note: Importane to use the '_' attributes here, rather than associated properties,
-		# to avoid infinite recursion. (For example, if self._mean is None, calling self.mean calls
-  		# self.demand_distribution(), which calls self.mean.) Plus, these attributes have to be set by
-		# user, not just calculated.
-		if self.type == 'N':
-			if self._mean is None: raise AttributeError("For 'N' (normal) demand, mean must be provided")
-			if self._mean < 0: raise AttributeError("For 'N' (normal) demand, mean must be non-negative")
-			if self._standard_deviation is None: raise AttributeError("For 'N' (normal) demand, standard_deviation must be provided")
-			if self._standard_deviation < 0: raise AttributeError("For 'N' (normal) demand, standard_deviation must be non-negative")
-		elif self.type == 'P':
-			if self._mean is None: raise AttributeError("For 'P' (Poisson) demand, mean must be provided")
-			if self._mean < 0: raise AttributeError("For 'P' (Poisson) demand, mean must be non-negative")
-		elif self.type == 'UD':
-			if self._lo is None: raise AttributeError("For 'UD' (uniform discrete) demand, lo must be provided")
-			if self._lo < 0 or not is_integer(self._lo): raise AttributeError("For 'UD' (uniform discrete) demand, lo must be a non-negative integer")
-			if self._hi is  None: raise AttributeError("For 'UD' (uniform discrete) demand, hi must be provided")
-			if self._hi < 0 or not is_integer(self._hi): raise AttributeError("For 'UD' (uniform discrete) demand, hi must be a non-negative integer")
-			if self._lo > self._hi: raise AttributeError("For 'UD' (uniform discrete) demand, lo must be <= hi")
-		elif self.type == 'UC':
-			if self._lo is None: raise AttributeError("For 'UC' (uniform continuous) demand, lo must be provided")
-			if self._lo < 0: raise AttributeError("For 'UC' (uniform continuous) demand, lo must be non-negative")
-			if self._hi is None: raise AttributeError("For 'UC' (uniform continuous) demand, hi must be provided")
-			if self._hi < 0: raise AttributeError("For 'UC' (uniform continuous) demand, hi must be non-negative")
-			if self._lo > self._hi: raise AttributeError("For 'UC' (uniform continuous) demand, lo must be <= hi")
-		elif self.type == 'NB':
-			if self._n is None: raise AttributeError("For 'NB' (negative binomial) demand, n must be provided")
-			if self._n <= 0: raise AttributeError("For 'NB' (negative binomial) demand, n must be positive")
-			if self._p is None: raise AttributeError("For 'NB' (negative binomial) demand, p must be provided")
-			if self._p < 0 or self._p > 1: raise AttributeError("For 'NB' (negative binomial) demand, p must be in [0, 1]")
-		elif self.type == 'D':
-			if self._demand_list is None: raise AttributeError("For 'D' (deterministic) demand, demand_list must be provided")
-		elif self.type == 'CD':
-			if self._demand_list is None: raise AttributeError("For 'CD' (custom discrete) demand, demand_list must be provided")
-			if self._probabilities is None: raise AttributeError("For 'CD' (custom discrete) demand, probabilities must be provided")
-			if len(self._demand_list) != len(self._probabilities): raise AttributeError("For 'CD' (custom discrete) demand, demand_list and probabilities must have equal lengths")
-			if np.sum(self._probabilities) != 1: raise AttributeError("For 'CD' (custom discrete) demand, probabilities must sum to 1")
+		pass
 
 	# CONVERSION TO/FROM DICTS
 
@@ -695,42 +627,4 @@ class DemandSource(object):
 		ValueError
 			If ``type`` is 'UC', 'UD', 'NB', or 'CD' and ``lead_time`` is not an integer.
 		"""
-
-		# Check whether lead_time is an integer.
-		if self.type in ('UC', 'UD', 'NB', 'CD') and not is_integer(lead_time):
-			raise ValueError("lead_time must be an integer for 'UC', 'UD', 'NB', or 'CD' demand")
-
-		# Get distribution object.
-		if lead_time == 0:
-			# Return singleton.
-			return scipy.stats.rv_discrete(name='custom', values=([0], [1]))
-		elif self.type == 'N':
-			return scipy.stats.norm(self.mean * lead_time, self.standard_deviation * math.sqrt(lead_time))
-		elif self.type == 'P':
-			return scipy.stats.poisson(self.mean * lead_time)
-		elif self.type == 'UC':
-			distribution = sum_of_continuous_uniforms_distribution(lead_time, self.lo, self.hi)
-		elif self.type == 'UD':
-			distribution = sum_of_discrete_uniforms_distribution(lead_time, self.lo, self.hi)
-		elif self.type == 'NB':
-			# Build probability list.
-			min_demand = 0
-			max_demand = int(self.demand_distribution.ppf(0.9999))
-			prob = [self.demand_distribution.pmf(d) for d in range(min_demand, max_demand + 1)]
-			prob = [prob[d] / sum(prob) for d in range(min_demand, max_demand + 1)]
-			distribution = sum_of_discretes_distribution(lead_time, min_demand, max_demand, prob)
-		elif self.type == 'CD':
-			# Convert probability list to a list with 0 values for x values not in support.
-			min_demand = min(self.demand_list)
-			max_demand = max(self.demand_list)
-			prob = []
-			for x in range(min_demand, max_demand + 1):
-				if x in self.demand_list:
-					prob.append(self.probabilities[self.demand_list.index(x)])
-				else:
-					prob.append(0)
-			distribution = sum_of_discretes_distribution(lead_time, min_demand, max_demand, prob)
-		else:
-			return None
-
-		return distribution
+		pass

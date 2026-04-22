@@ -110,16 +110,13 @@ class SupplyChainNetwork(object):
 	def nodes(self):
 		"""List of all nodes in the network, as |class_node| objects. Read only.
 		"""
-		if hasattr(self, '_nodes'):
-			return self._nodes
-		else:
-			return []
+		pass
 
 	@property
 	def node_indices(self):
 		"""List of indices of all nodes in the network. Read only.
 		"""
-		return [node.index for node in self.nodes]
+		pass
 	
 	@property
 	def nodes_by_index(self):
@@ -127,7 +124,7 @@ class SupplyChainNetwork(object):
 		node indices and the values are the corresponding |class_node| objects.
 		For example, ``self.nodes_by_index[4]`` is a |class_node| object 
 		with index 4. Read only."""
-		return self._nodes_by_index
+		pass
 
 	@property
 	def products(self):
@@ -135,7 +132,7 @@ class SupplyChainNetwork(object):
 		that have been explicitly added to the network via :func:`add_product` as well as products
 		that are handled by the nodes in the network. Read only.
 		"""
-		return self._products
+		pass
 
 	@property
 	def product_indices(self):
@@ -143,7 +140,7 @@ class SupplyChainNetwork(object):
 		that have been explicitly added to the network via :func:`add_product` as well as products
 		that are handled by the nodes in the network. Read only.
 		"""
-		return self._product_indices
+		pass
 
 	@property
 	def products_by_index(self):
@@ -161,40 +158,36 @@ class SupplyChainNetwork(object):
 	
 		Read only. 
 		"""
-		return self._products_by_index
+		pass
 
 	@property
 	def period(self):
-		return self._period
+		pass
 
 	@period.setter
 	def period(self, value):
-		self._period = value
+		pass
 
 	@property
 	def source_nodes(self):
 		"""List of all source nodes, i.e., all nodes that have no predecessors,
 		as |class_node| objects. Read only.
 		"""
-		return [node for node in self.nodes if len(node.predecessor_indices()) == 0]
+		pass
 
 	@property
 	def sink_nodes(self):
 		"""List of all sink nodes, i.e., all nodes that have no successors,
 		as |class_node| objects. Read only.
 		"""
-		return [node for node in self.nodes if len(node.successor_indices()) == 0]
+		pass
 
 	@property
 	def edges(self):
 		"""List of all edges, as tuples whose elements are the indices of
 		the nodes in the edge. Read only.
 		"""
-		edge_list = []
-		for n in self.nodes:
-			for m in n.successors():
-				edge_list.append((n.index, m.index))
-		return edge_list
+		pass
 
 	def has_directed_cycle(self):
 		"""Check whether network contains a directed cycle.
@@ -278,53 +271,7 @@ class SupplyChainNetwork(object):
 		bool
 			``True`` if the two networks are equal, ``False`` otherwise.
 		"""
-
-		eq = True
-
-		if sorted(self.node_indices) != sorted(other.node_indices):
-			eq = False
-		else:
-			# # Replace None with -1 in both node's product indices because None can't be sorted.
-			# self_indices = [prod_ind if prod_ind is not None else -1 for prod_ind in self.product_indices]
-			if set(self.product_indices) != set(other.product_indices):
-				eq = False
-			else:
-				# Special handling for some attributes.
-				for attr in self._DEFAULT_VALUES.keys():
-					if attr == '_nodes':
-						for n_ind in sorted(self.node_indices):
-							other_node = other.nodes_by_index[n_ind]
-							if other_node is None:
-								eq = False
-							elif not self.nodes_by_index[n_ind].deep_equal_to(other_node, rel_tol=rel_tol):
-								eq = False
-					elif attr == '_products':
-						# Check that lists of indices are equal (ignoring order).
-						if Counter([prod.index for prod in self._products]) != Counter([prod.index for prod in other._products]):
-							eq = False
-						for prod in self._products:
-							other_prod = other.products_by_index[prod.index]
-							if not prod.deep_equal_to(other_prod, rel_tol=rel_tol):
-								eq = False
-					elif attr == '_local_product_indices':
-						# Check that lists of indices are equal (ignoring order).
-						if Counter([prod_ind for prod_ind in self._local_product_indices]) != Counter([prod_ind for prod_ind in other._local_product_indices]):
-							eq = False
-						# for prod in self._local_products:
-						# 	other_prod = other.products_by_index[prod.index]
-						# 	if not prod.deep_equal_to(other_prod, rel_tol=rel_tol):
-						# 		eq = False
-						# for prod in self._local_products:						
-						# 	other_prod = other.products_by_index[prod.index]
-						# 	if other_prod is None:
-						# 		eq = False
-						# 	elif not self.products_by_index[prod.index].deep_equal_to(other_prod, rel_tol=rel_tol):
-						# 		eq = False
-					else:
-						if getattr(self, attr) != getattr(other, attr):
-							eq = False
-
-		return eq
+		pass
 
 	def to_dict(self):
 		"""Convert the |class_network| object to a dict. Converts the object recursively,
@@ -457,13 +404,7 @@ class SupplyChainNetwork(object):
 			The node whose index is ``index``, or ``None`` if none.
 
 		"""
-		warnings.warn('SupplyChainNetwork.get_node_from_index() is deprecated. Use SupplyChainNetwork.nodes_by_index instead.', DeprecationWarning, stacklevel=2)
-			
-		for node in self.nodes:
-			if node.index == index:
-				return node
-
-		return None
+		pass
 
 	def reindex_nodes(self, old_to_new_dict, new_names=None):
 		"""Change indices of the nodes in the network using ``old_to_new_dict``.
@@ -477,43 +418,7 @@ class SupplyChainNetwork(object):
 			Dict in which keys are old indices and values are new names.
 
 		"""
-		# Remember value of _currently_building flag, and turn it on to avoid building product attributes prematurely.
-		old_currently_building = self._currently_building
-		self._currently_building = True
-		
-		# Build product mapping. (Real products keep their indices. Dummy products change
-  		# because their nodes change.)
-		old_to_new_prod_dict = {}
-		for node in self.nodes:
-			for prod in node.products:
-				if prod.is_dummy:
-					old_to_new_prod_dict[prod.index] = \
-						SupplyChainNode._dummy_product_index_from_node_index(old_to_new_dict[node.index])
-				else:
-					old_to_new_prod_dict[prod.index] = prod.index
-			old_to_new_prod_dict[node._external_supplier_dummy_product.index] = \
-				SupplyChainNode._external_supplier_dummy_product_index_from_node_index(old_to_new_dict[node.index])
-	
-		# Reindex state variables. (This must be done before reindexing nodes.)
-		for node in self.nodes:
-			node.reindex_all_state_variables(old_to_new_dict, old_to_new_prod_dict)
-
-		# Reindex nodes.
-		for node in self.nodes:
-			# Reindex node.
-			old_index = node.index
-			node.index = old_to_new_dict[old_index]
-			# Reindex predecessors and successors.
-			node._predecessor_indices = [old_to_new_dict[p] for p in node._predecessor_indices]
-			node._successor_indices = [old_to_new_dict[s] for s in node._successor_indices]
-			# Rename node.
-			if new_names is not None:
-				node.name = new_names[old_index]
-
-		# Rebuild product attributes.
-		self._currently_building = old_currently_building
-		self._build_node_attributes()
-		self._build_product_attributes()
+		pass
 
 	# Methods related to network structure.
 
@@ -611,10 +516,7 @@ class SupplyChainNetwork(object):
 		ValueError
 			If any of the nodes are not in the network.
 		"""
-
-		# Loop through edges in list.
-		for e in edge_list:
-			self.add_edge(e[0], e[1])
+		pass
 
 	def add_successor(self, node, successor_node):
 		"""Add ``successor_node`` as a successor to ``node``. ``node`` must
@@ -685,20 +587,7 @@ class SupplyChainNetwork(object):
 		node : |class_node|
 			The node to remove.
 		"""
-
-		# Check whether node is in network.
-		if node in self.nodes:
-			# Remove from successors' predecessors lists.
-			for s in node.successors():
-				s.remove_predecessor(node)
-			# Remove from predecessors' successors lists.
-			for p in node.predecessors():
-				p.remove_successor(node)
-			# Remove node from network.
-			self.nodes.remove(node)
-			# Rebuild node and product attributes.
-			self._build_node_attributes()
-			self._build_product_attributes()
+		pass
 
 	def networkx_digraph(self):
 		"""Build a `NetworkX <https://networkx.org/>`_ ``DiGraph`` object with the same structure as
@@ -1239,12 +1128,7 @@ def single_stage_system(index=0, **kwargs):
 		0.7
 
 	"""
-
-	return network_from_edges(
-		edges=[],
-		node_order_in_lists=[index],
-		**kwargs
-	)
+	pass
 
 
 def serial_system(num_nodes, node_order_in_system=None, node_order_in_lists=None, **kwargs):
@@ -1456,29 +1340,7 @@ def owmr_system(num_retailers, node_order_in_system=None, node_order_in_lists=No
 	AttributeError
 		If ``kwargs`` contains a parameter that is not an attribute of |class_node|.
 	"""
-
-	# Determine edges of network.
-	if node_order_in_system is None:
-		node_order_in_system = list(range(0, num_retailers + 1))
-	edges = [(node_order_in_system[0], node_order_in_system[k]) for k in range(1, num_retailers + 1)]
-
-	# Make local copy of kwarg dict.
-	local_kwargs = copy.deepcopy(kwargs)
-	# Set demand_source parameter so it only occurs at retailer nodes.
-	if 'demand_source' not in local_kwargs:
-		local_kwargs['demand_source'] = {}
-	local_kwargs['demand_source'][node_order_in_system[-1]] = DemandSource()
-
-	# Determine node_order_in_lists.
-	if node_order_in_lists is None:
-		node_order_in_lists = node_order_in_system
-
-	# Build network.
-	return network_from_edges(
-		edges=edges,
-		node_order_in_lists=node_order_in_lists,
-		**local_kwargs
-	)
+	pass
 
 
 def mwor_system(num_warehouses, node_order_in_system=None, node_order_in_lists=None, **kwargs):
@@ -1559,36 +1421,7 @@ def mwor_system(num_warehouses, node_order_in_system=None, node_order_in_lists=N
 	AttributeError
 		If ``kwargs`` contains a parameter that is not an attribute of |class_node|.
 	"""
-
-	# Determine edges of network.
-	if node_order_in_system is None:
-		node_order_in_system = list(range(1, num_warehouses + 1)) + [0]
-	edges = [(node_order_in_system[k], node_order_in_system[-1]) for k in range(0, num_warehouses)]
-
-	# Make local copy of kwarg dict.
-	local_kwargs = copy.deepcopy(kwargs)
-	# Set demand_source parameter so it only occurs at retailer node.
-	if 'demand_source' not in local_kwargs:
-		local_kwargs['demand_source'] = {}
-	elif isinstance(local_kwargs['demand_source'], DemandSource):
-		# demand_source provided as singleton; convert to dict.
-		local_kwargs['demand_source'] = {n: DemandSource() for n in node_order_in_system[0:-1]}
-		local_kwargs['demand_source'].update({node_order_in_system[-1]: kwargs['demand_source']})
-	else:
-		# demand_source provided as list; overwrite all except retailer node.
-		for n in node_order_in_system[0:-1]:
-			local_kwargs['demand_source'][n] = DemandSource()
-
-	# Determine node_order_in_lists.
-	if node_order_in_lists is None:
-		node_order_in_lists = node_order_in_system
-
-	# Build network.
-	return network_from_edges(
-		edges=edges,
-		node_order_in_lists=node_order_in_lists,
-		**local_kwargs
-	)
+	pass
 
 
 # ===============================================================================
@@ -1645,31 +1478,5 @@ def echelon_to_local_base_stock_levels(network, S_echelon):
 		Dict of local base-stock levels.
 
 	"""
-
-	S_local = {}
-	num_nodes = len(network.nodes)
-
-	# Determine indexing of nodes. (node_list[i] = index of i'th node, where
-	# i = 0 means sink node and i = N-1 means source node.)
-	node_list = []
-	n = network.sink_nodes[0]
-	while n is not None:
-		node_list.append(n.index)
-		n = n.get_one_predecessor()
-
-	# Calculate S-minus.
-	S_minus = {}
-	for j in range(num_nodes):
-		S_minus[node_list[j]] = np.min([S_echelon[node_list[i]] for i in range(j, num_nodes)])
-
-	# Calculate S_local.
-	for n in network.nodes:
-		# Get successor.
-		k = n.get_one_successor()
-		if k is None:
-			S_local[n.index] = S_minus[n.index]
-		else:
-			S_local[n.index] = S_minus[n.index] - S_minus[k.index]
-
-	return S_local
+	pass
 

@@ -164,19 +164,19 @@ class Policy(object):
 	# PROPERTY GETTERS AND SETTERS
 	@property
 	def type(self):
-		return self._type
+		pass
 
 	@type.setter
 	def type(self, value):
-		self._type = value
+		pass
 
 	@property
 	def node(self):
-		return self._node
+		pass
 
 	@node.setter
 	def node(self, value):
-		self._node = value
+		pass
 	
 	@property
 	def product(self):
@@ -188,35 +188,35 @@ class Policy(object):
 
 	@property
 	def base_stock_level(self):
-		return self._base_stock_level
+		pass
 
 	@base_stock_level.setter
 	def base_stock_level(self, value):
-		self._base_stock_level = value
+		pass
 
 	@property
 	def order_quantity(self):
-		return self._order_quantity
+		pass
 
 	@order_quantity.setter
 	def order_quantity(self, value):
-		self._order_quantity = value
+		pass
 
 	@property
 	def reorder_point(self):
-		return self._reorder_point
+		pass
 
 	@reorder_point.setter
 	def reorder_point(self, value):
-		self._reorder_point = value
+		pass
 
 	@property
 	def order_up_to_level(self):
-		return self._order_up_to_level
+		pass
 
 	@order_up_to_level.setter
 	def order_up_to_level(self, value):
-		self._order_up_to_level = value
+		pass
 
 	# SPECIAL MEMBERS
 
@@ -269,21 +269,7 @@ class Policy(object):
 		"""Check that appropriate parameters have been provided for the given
 		policy type. Raise an exception if not.
 		"""
-		if self.type not in (None, 'BS', 'sS', 'rQ', 'EBS', 'BEBS'): raise AttributeError("Valid type in (None, 'BS', 'sS', 'rQ', 'EBS', 'BEBS') must be provided")
-
-		if self.type == 'BS':
-			if self.base_stock_level is None: raise AttributeError("For 'BS' (base-stock) policy, base_stock_level must be provided")
-		elif self.type == 'sS':
-			if self.reorder_point is None: raise AttributeError("For 'sS' (s,S) policy, reorder_point must be provided")
-			if self.order_up_to_level is None: raise AttributeError("For 'sS' (s,S) policy, order_up_to_level must be provided")
-			if self.reorder_point <= self.order_up_to_level: raise AttributeError("For 'sS' (s,S) policy, reorder_point must be <= order_up_to_level")
-		elif self.type == 'rQ':
-			if self.reorder_point is None: raise AttributeError("For 'rQ' (r,Q) policy, reorder_point must be provided")
-			if self.order_quantity is None: raise AttributeError("For 'rQ' (r,Q) policy, order_quantity must be provided")
-		if self.type == 'EBS':
-			if self.base_stock_level is None: raise AttributeError("For 'EBS' (echelon base-stock) policy, base_stock_level must be provided")
-		if self.type == 'BEBS':
-			if self.base_stock_level is None: raise AttributeError("For 'BEBS' (balanced echelon base-stock) policy, base_stock_level must be provided")
+		pass
 
 	# CONVERTING TO/FROM DICTS
 

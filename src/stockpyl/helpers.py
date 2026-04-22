@@ -53,10 +53,7 @@ def min_of_dict(d):
 	TypeError
 		If dict contains a non-numeric value.
 	"""
-	min_key = min(d, key=d.get)
-	min_value = d[min_key]
-
-	return min_value, min_key
+	pass
 
 
 def dict_match(d1, d2, require_presence=False, rel_tol=1e-9, abs_tol=0.0):
@@ -80,30 +77,7 @@ def dict_match(d1, d2, require_presence=False, rel_tol=1e-9, abs_tol=0.0):
 	abs_tol : float
 		Absolute tolerance.
 	"""
-
-	match = True
-
-	# Check d1 against d2.
-	for key in d1.keys():
-		if key in d2:
-			if not math.isclose(d1[key], d2[key], rel_tol=rel_tol, abs_tol=abs_tol):
-				match = False
-		else:
-			if not math.isclose(d1[key], 0, rel_tol=rel_tol, abs_tol=abs_tol) \
-					or require_presence:
-				match = False
-
-	# Check d2 against d1.
-	for key in d2.keys():
-		if key in d2:
-			# We already checked in this case.
-			pass
-		else:
-			if not math.isclose(d2[key], 0, rel_tol=rel_tol, abs_tol=abs_tol) \
-					or require_presence:
-				match = False
-
-	return match
+	pass
 
 
 def is_iterable(x):
@@ -261,14 +235,7 @@ def is_discrete_distribution(distribution):
 		or ``rv_continuous`` object.
 
 	"""
-	# First check whether distribution is a frozen distribution (in which case
-	# it has a .dist attribute which must be checked).
-	if hasattr(distribution, 'dist'):
-		# Check .dist attribute to determine type.
-		return isinstance(distribution.dist, rv_discrete)
-	else:
-		# Check the object itself for type.
-		return isinstance(distribution, rv_discrete)
+	pass
 
 
 def is_continuous_distribution(distribution):
@@ -294,14 +261,7 @@ def is_continuous_distribution(distribution):
 		or ``rv_continuous`` object.
 
 	"""
-	# First check whether distribution is a frozen distribution (in which case
-	# it has a .dist attribute which must be checked).
-	if hasattr(distribution, 'dist'):
-		# Check .dist attribute to determine type.
-		return isinstance(distribution.dist, rv_continuous)
-	else:
-		# Check the object itself for type.
-		return isinstance(distribution, rv_continuous)
+	pass
 
 
 def nearest_dict_value(key_to_search, the_dict):
@@ -344,26 +304,7 @@ def find_nearest(array, values, sorted=False, index=dict()):
 	ind : ndarray
 		Array of indices.
 	"""
-	array = np.asarray(array)
-	values = np.array(values, ndmin=1, copy=False)
-	ind = np.zeros(values.shape)
-	for v in range(values.size):
-		ind[v] = index.get(values[v])
-		if np.isnan(ind[v]):
-			if sorted:
-				# https://stackoverflow.com/a/26026189/3453768
-				idx = np.searchsorted(array, values[v], side="left")
-				if idx > 0 and (idx == len(array) or math.fabs(values[v] - array[idx-1])
-						< math.fabs(values[v] - array[idx])):
-					ind[v] = idx-1
-				else:
-					ind[v] = idx
-			else:
-				# https://stackoverflow.com/a/2566508/3453768
-				idx = (np.abs(array - values[v])).argmin()
-				ind[v] = idx
-
-	return ind.astype(int)
+	pass
 
 
 ### LIST-HANDLING FUNCTIONS ###
@@ -397,11 +338,7 @@ def check_iterable_sizes(iterable_list):
 		same size *or* a singleton, ``False`` otherwise.
 
 	"""
-	# Build set of lengths of items in list, excluding singletons.
-	lengths = {len(i) for i in iterable_list if is_iterable(i) and len(i) != 1}
-
-	# Check whether lengths contains at most one element.
-	return len(lengths) <= 1
+	pass
 
 
 def ensure_list_for_time_periods(x, num_periods, var_name=None):
@@ -460,24 +397,7 @@ def ensure_list_for_time_periods(x, num_periods, var_name=None):
 	ValueError
 		If ``x`` is not a singleton or a list of length ``num_periods`` or ``num_periods`` + 1.
 	"""
-	# If numpy array, convert to list.
-	if isinstance(x, np.ndarray):
-		x = x.tolist()
-
-	# Determine whether x is singleton or iterable.
-	if is_iterable(x):
-		if len(x) == num_periods+1:
-			return x
-		elif len(x) == num_periods:
-			return [0] + x
-		else:
-			if var_name is None:
-				vname = 'x'
-			else:
-				vname = var_name
-			raise ValueError('{:s} must be a singleton or a list of length num_periods or num_periods+1'.format(vname))
-	else:
-		return [0] + [x] * num_periods
+	pass
 
 
 def ensure_list_for_nodes(x, num_nodes, default=None):
@@ -956,22 +876,7 @@ def replace_dict_null_keys(dict_to_change):
 	dict
 		The new dict.
 	"""
-	new_dict = {}
-	for old_key, v in dict_to_change.items():
-
-		# If v is a dict, call this function recursively on it.
-		if is_dict(v):
-			v = replace_dict_null_keys(v)
-			
-		# Determine new key, if any.
-		if old_key == 'null':
-			new_key = None
-		else:
-			new_key = old_key
-		# Add item to dict.
-		new_dict[new_key] = v
-
-	return new_dict
+	pass
 
 def compare_unhashable_lists(list1, list2):
 	"""Determine whether ``list1`` and ``list2`` have the same elements, with the same
@@ -1057,32 +962,7 @@ def convolve_many(arrays):
 	probabilities :math:`[0.09 , 0.327, 0.342, 0.182, 0.052, 0.007]`.
 
 	"""
-	result_length = 1 + sum((len(a) - 1) for a in arrays)
-
-	# Copy each array into a 2d array of the appropriate shape.
-	rows = np.zeros((len(arrays), result_length))
-	for i, a in enumerate(arrays):
-		rows[i, :len(a)] = a
-
-	# Transform, take the product, and do the inverse transform
-	# to get the convolution.
-	fft_of_rows = np.fft.fft(rows)
-	fft_of_convolution = fft_of_rows.prod(axis=0)
-	convolution = np.fft.ifft(fft_of_convolution)
-
-	# Assuming real inputs, the imaginary part of the output can be ignored.
-	convolution = convolution.real
-
-	# Ensure values in convolution are >= 0. Sometimes ifft will produce slightly
-	# negative values due to rounding error.
-	ROUNDING_TOL = 1.0e-10
-	for i in range(len(convolution)):
-		if convolution[i] < -ROUNDING_TOL:
-			raise ValueError("np.fft.ifft returned negative results in convolve_many()")
-		elif -ROUNDING_TOL <= convolution[i] < 0:
-			convolution[i] = 0
-
-	return convolution
+	pass
 
 
 def irwin_hall_cdf(x, n):
@@ -1103,13 +983,7 @@ def irwin_hall_cdf(x, n):
 	F : float
 		The cdf of ``x``.
 	"""
-
-	F = 0
-	for k in range(int(np.floor(x)) + 1):
-		F += ((-1) ** k) * comb(n, k) * (x - k) ** n
-	F /= factorial(n)
-
-	return F
+	pass
 
 
 def sum_of_continuous_uniforms_distribution(n, lo=0, hi=1):
@@ -1138,26 +1012,7 @@ def sum_of_continuous_uniforms_distribution(n, lo=0, hi=1):
 		If ``n`` is not an integer.
 
 	"""
-
-	class sum_of_continuous_uniforms_rv(stats.rv_continuous):
-
-		def _cdf(self, x):
-			# P(X <= x) = P(Y <= (y - n * lo) / (hi - lo)), where Y is the sum of
-			# n U[0,1] r.v.s and therefore has an Irwin-Hall distribution.
-			if x < n * lo:
-				return 0
-			elif x > n * hi:
-				return 1
-			else:
-				return irwin_hall_cdf((x - n * lo) / (hi - lo), n)
-
-	# Check whether n is an integer.
-	if not is_integer(n):
-		raise ValueError("n must be an integer")
-
-	distribution = sum_of_continuous_uniforms_rv()
-
-	return distribution
+	pass
 
 
 def sum_of_discrete_uniforms_pmf(n, lo, hi):
@@ -1185,20 +1040,7 @@ def sum_of_discrete_uniforms_pmf(n, lo, hi):
 	ValueError
 		If ``n`` is not an integer.
 	"""
-	# Check whether n is an integer.
-	if not is_integer(n):
-		raise ValueError("n must be an integer")
-
-	du_pmf = {i: 1/(hi-lo+1) for i in range(lo, hi+1)}
-	du_sum_pmf = {0: 1}
-
-	for i in range(n):
-		new_sum_pmf = defaultdict(float)
-		for prev_sum, dice in product(du_sum_pmf, du_pmf):
-			new_sum_pmf[prev_sum + dice] += du_sum_pmf[prev_sum] * du_pmf[dice]
-		du_sum_pmf = new_sum_pmf
-
-	return du_sum_pmf
+	pass
 				
 
 def sum_of_discrete_uniforms_distribution(n, lo, hi):
@@ -1225,16 +1067,7 @@ def sum_of_discrete_uniforms_distribution(n, lo, hi):
 		If ``n`` is not an integer.
 
 	"""
-	
-	# Check whether n is an integer.
-	if not is_integer(n):
-		raise ValueError("n must be an integer")
-
-	pmf = sum_of_discrete_uniforms_pmf(n, lo, hi)
-
-	distribution = stats.rv_discrete(name='sum_of_discrete_uniforms', values=(list(pmf.keys()), list(pmf.values())))
-
-	return distribution
+	pass
 	
 	
 def sum_of_discretes_distribution(n, lo, hi, p):
@@ -1269,28 +1102,7 @@ def sum_of_discretes_distribution(n, lo, hi, p):
 		If ``p`` does not have length ``hi - lo + 1``.
 
 	"""
-
-
-	# Check whether n, lo, and hi are integers.
-	if not is_integer(n):
-		raise ValueError("n must be an integer")
-	if not is_integer(lo):
-		raise ValueError("lo must be an integer")
-	if not is_integer(hi):
-		raise ValueError("hi must be an integer")
-
-	# Check that p has length hi - lo + 1. (If not, it probably means the calling
-	# function did not add 0s for values that are not part of the support.)
-	if len(p) != hi - lo + 1:
-		raise ValueError("p must have length hi - lo + 1. (If the support of the discrete distribution \
-			is not consecutive integers, you must add zeroes to p for the integers that are not part of the support)")
-
-	xk = np.arange(n * lo, n * hi + 1)
-	pk = convolve_many([p for _ in range(n)])
-
-	distribution = stats.rv_discrete(name='sum_of_discretes', values=(xk, pk))
-
-	return distribution
+	pass
 
 
 def round_dict_values(the_dict, round_type=None):

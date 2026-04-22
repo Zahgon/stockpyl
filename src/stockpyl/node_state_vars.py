@@ -317,10 +317,7 @@ class NodeStateVars(object):
 		float
 			Inbound shipment pipeline.
 		"""
-		_, pred_ind = self.node.validate_predecessor(predecessor)
-		_, rm_ind = self.node.validate_raw_material(raw_material=raw_material, predecessor=predecessor)
-			
-		return self.inbound_shipment_pipeline[pred_ind][rm_ind][periods_from_now] 
+		pass
 	
 	def get_inbound_shipment(self, predecessor=None, raw_material=None):
 		"""Shortcut to ``self.inbound_shipment[predecessor][raw_material]``
@@ -342,10 +339,7 @@ class NodeStateVars(object):
 		float
 			Inbound shipment.
 		"""
-		_, pred_ind = self.node.validate_predecessor(predecessor)
-		_, rm_ind = self.node.validate_raw_material(raw_material=raw_material, predecessor=predecessor)
-			
-		return self.inbound_shipment[pred_ind][rm_ind] 
+		pass
 	
 	def get_inbound_order_pipeline(self, periods_from_now, successor=None, product=None):
 		"""Shortcut to ``self.inbound_order_pipeline[successor][product][periods_from_now]``
@@ -369,10 +363,7 @@ class NodeStateVars(object):
 		float
 			Inbound order pipeline.
 		"""
-		_, succ_ind = self.node.validate_successor(successor)
-		_, prod_ind = self.node.validate_product(product=product)
-			
-		return self.inbound_order_pipeline[succ_ind][prod_ind][periods_from_now] 
+		pass
 	
 	def get_inbound_order(self, successor=None, product=None):
 		"""Shortcut to ``self.inbound_order[successor][product]``
@@ -394,10 +385,7 @@ class NodeStateVars(object):
 		float
 			Inbound order.
 		"""
-		_, succ_ind = self.node.validate_successor(successor)
-		_, rm_ind = self.node.validate_product(product=product)
-			
-		return self.inbound_order[succ_ind][rm_ind] 
+		pass
 	
 	def get_demand_cumul(self, product=None):
 		"""Shortcut to ``self.demand_cumul[product]``
@@ -414,9 +402,7 @@ class NodeStateVars(object):
 		float
 			Cumulative demand.
 		"""
-		_, prod_ind = self.node.validate_product(product=product)
-			
-		return self.demand_cumul[prod_ind]
+		pass
 
 	def get_outbound_shipment(self, successor=None, product=None):
 		"""Shortcut to ``self.outbound_shipment[successor][product]``
@@ -438,10 +424,7 @@ class NodeStateVars(object):
 		float
 			Outbound shipment.
 		"""
-		_, succ_ind = self.node.validate_successor(successor)
-		_, prod_ind = self.node.validate_product(product=product)
-			
-		return self.outbound_shipment[succ_ind][prod_ind] 
+		pass
 
 	def get_on_order_by_predecessor(self, predecessor=None, raw_material=None):
 		"""Shortcut to ``self.on_order_by_predecessor[predecessor][raw_material]``
@@ -463,10 +446,7 @@ class NodeStateVars(object):
 		float
 			On order by predecessor.
 		"""
-		_, pred_ind = self.node.validate_predecessor(predecessor)
-		_, rm_ind = self.node.validate_raw_material(raw_material=raw_material, predecessor=predecessor)
-			
-		return self.on_order_by_predecessor[pred_ind][rm_ind] 
+		pass
 
 	def get_inventory_level(self, product=None):
 		"""Shortcut to ``self.inventory_level[product]``
@@ -483,9 +463,7 @@ class NodeStateVars(object):
 		float
 			Inventory level.
 		"""
-		_, prod_ind = self.node.validate_product(product=product)
-			
-		return self.inventory_level[prod_ind]
+		pass
 
 	def get_backorders_by_successor(self, successor=None, product=None):
 		"""Shortcut to ``self.backorders_by_successor[successor][product]``
@@ -507,10 +485,7 @@ class NodeStateVars(object):
 		float
 			Backorders by successor.
 		"""
-		_, succ_ind = self.node.validate_successor(successor)
-		_, prod_ind = self.node.validate_product(product=product)
-			
-		return self.backorders_by_successor[succ_ind][prod_ind] 
+		pass
 
 	def get_outbound_disrupted_items(self, successor=None, product=None):
 		"""Shortcut to ``self.outbound_disrupted_items[successor][product]``
@@ -532,10 +507,7 @@ class NodeStateVars(object):
 		float
 			Outbound disrupted items.
 		"""
-		_, succ_ind = self.node.validate_successor(successor)
-		_, prod_ind = self.node.validate_product(product=product)
-			
-		return self.outbound_disrupted_items[succ_ind][prod_ind] 
+		pass
 
 	def get_inbound_disrupted_items(self, predecessor=None, raw_material=None):
 		"""Shortcut to ``self.inbound_disrupted_items[predecessor][raw_material]``
@@ -557,10 +529,7 @@ class NodeStateVars(object):
 		float
 			Inbound disrupted items.
 		"""
-		_, pred_ind = self.node.validate_predecessor(predecessor)
-		_, rm_ind = self.node.validate_raw_material(raw_material=raw_material, predecessor=predecessor)
-			
-		return self.inbound_disrupted_items[pred_ind][rm_ind] 
+		pass
 
 	def get_raw_material_inventory(self, raw_material=None):
 		"""Shortcut to ``self.raw_material_inventory[raw_material]``
@@ -577,9 +546,7 @@ class NodeStateVars(object):
 		float
 			Raw material inventory.
 		"""
-		_, rm_ind = self.node.validate_raw_material(raw_material=raw_material)
-			
-		return self.raw_material_inventory[rm_ind]
+		pass
 
 	def get_pending_finished_goods(self, product=None):
 		"""Shortcut to ``self.pending_finished_goods[product]``
@@ -596,9 +563,7 @@ class NodeStateVars(object):
 		float
 			Pending finished goods.
 		"""
-		_, prod_ind = self.node.validate_product(product=product)
-			
-		return self.pending_finished_goods[prod_ind]
+		pass
 
 	def get_demand_met_from_stock(self, product=None):
 		"""Shortcut to ``self.demand_met_from_stock[product]``
@@ -615,9 +580,7 @@ class NodeStateVars(object):
 		float
 			Demand met from stock.
 		"""
-		_, prod_ind = self.node.validate_product(product=product)
-			
-		return self.demand_met_from_stock[prod_ind]
+		pass
 
 	def get_demand_met_from_stock_cumul(self, product=None):
 		"""Shortcut to ``self.demand_met_from_stock_cumul[product]``
@@ -634,9 +597,7 @@ class NodeStateVars(object):
 		float
 			Cumulative demand met from stock.
 		"""
-		_, prod_ind = self.node.validate_product(product=product)
-			
-		return self.demand_met_from_stock_cumul[prod_ind]
+		pass
 
 	def get_fill_rate(self, product=None):
 		"""Shortcut to ``self.fill_rate[product]``
@@ -653,9 +614,7 @@ class NodeStateVars(object):
 		float
 			Fill rate.
 		"""
-		_, prod_ind = self.node.validate_product(product=product)
-			
-		return self.fill_rate[prod_ind]
+		pass
 
 	def get_order_quantity(self, predecessor=None, raw_material=None):
 		"""Shortcut to ``self.order_quantity[predecessor][raw_material]``
@@ -697,9 +656,7 @@ class NodeStateVars(object):
 		float
 			Finished-goods order quantity.
 		"""
-		_, prod_ind = self.node.validate_product(product=product)
-			
-		return self.order_quantity_fg[prod_ind]
+		pass
 
 
 
@@ -713,10 +670,7 @@ class NodeStateVars(object):
 		If node is multi-product, returns dict whose 
 		keys are product indices and whose values are the corresponding on-hand inventory levels. Read only.
 		"""
-		if self.node.is_multiproduct:
-			return {prod_index: max(0, self.inventory_level[prod_index]) for prod_index in self.node.product_indices}
-		else:
-			return max(0, self.inventory_level[self.node._dummy_product.index])
+		pass
 
 	@property
 	def backorders(self):
@@ -726,10 +680,7 @@ class NodeStateVars(object):
 		multi-product, returns dict whose keys are product indices and whose values are the
 		corresponding numbers of backorders. Read only.
 		"""
-		if self.node.is_multiproduct:
-			return {prod_index: max(0, -self.inventory_level[prod_index]) for prod_index in self.node.product_indices}
-		else:
-			return max(0, -self.inventory_level[self.node._dummy_product.index])
+		pass
 
 	def in_transit_to(self, successor, product=None):
 		"""Return current total inventory of ``product`` in transit to ``successor``.
@@ -782,27 +733,7 @@ class NodeStateVars(object):
 		float
 			The current inventory in transit from the predecessor.
 		"""
-		# Validate parameters.
-		_, rm_ind = self.node.validate_raw_material(raw_material, predecessor)
-		# if rm_ind is None:
-		# 	rm_ind = self.node._external_supplier_dummy_product.index
-		_, pred_ind = self.node.validate_predecessor(predecessor, rm_ind)
-			
-		# 					Get predecessor index. Also get prod_index if it's None.
-		# if predecessor is None:
-		# 	p_ind = None
-		# 	if prod_index is None:
-		# 		prod_index = self.node._external_supplier_dummy_product.index
-		# else:
-		# 	p_ind = predecessor.index
-		# 	if prod_index is None:
-		# 		prod_index = predecessor.products[0].index
-
-		# # Validate parameters.
-		# if prod_index is not None and prod_index not in self.inbound_shipment_pipeline[p_ind].keys():
-		# 	raise ValueError(f'{prod_index} is not a product at node {p_ind}.')
-
-		return np.sum(self.inbound_shipment_pipeline[pred_ind][rm_ind][:])
+		pass
 
 	def in_transit(self, product=None):
 		"""Current inventory of raw materials for ``product`` that is in transit to the node.  Read only.
@@ -843,25 +774,7 @@ class NodeStateVars(object):
 		float
 			The current inventory in transit from predecessors.
 		"""
-		# Validate parameters.
-		_, prod_ind = self.node.validate_product(product)
-		# if prod_index is not None and prod_index not in self.node.product_indices:
-		# 	raise ValueError(f'{prod_index} is not a product at node {self.node.index}.')
-		
-		# # Determine product index.
-		# prod_index = prod_index or self.node.product_indices[0]
-
-		total_in_transit = np.sum([
-				self.in_transit_from(p, rm_index) 
-				* self.node.NBOM(product=prod_ind, predecessor=p.index if p is not None else None, raw_material=rm_index)
-			for rm_index in self.node.raw_materials_by_product(product=prod_ind, return_indices=True, network_BOM=True)
-			for p in self.node.raw_material_suppliers_by_raw_material(raw_material=rm_index, network_BOM=True)
-		])
-
-		if total_in_transit == 0:
-			return 0
-		else:
-			return total_in_transit / len(self.node.raw_materials_by_product(product=prod_ind, network_BOM=True))
+		pass
 
 	def on_order(self, product=None):
 		"""Current inventory of raw materials for ``product`` that is on order to the node. Read only.
@@ -1118,30 +1031,7 @@ class NodeStateVars(object):
 		returns the echelon on-hand inventory as a singleton. If node is multi-product, returns dict
 		whose keys are product indices and whose values are the corresponding echelon on-hand inventory levels. Read only.
 		"""
-		EOHI = self.on_hand
-
-		if self.node.is_singleproduct:
-			for d in self.node.descendants:
-				# Add on-hand inventory at descendant.
-				EOHI += d.state_vars[self.period].on_hand
-				# Add in-transit quantity from predecessors that are descendents
-				# of self (or equal to self).
-				for p in d.predecessors():
-					if p.index == self.node.index or p in self.node.descendants:
-						EOHI += d.state_vars[self.period].in_transit_from(predecessor=p, raw_material=None)
-		else:
-			for d in self.node.descendants:
-				# Add on-hand inventory at descendant.
-				on_hand = d.state_vars[self.period].on_hand
-				for prod_index in self.node.product_indices:
-					EOHI[prod_index] += on_hand[prod_index]
-					# Add in-transit quantity from predecessors that are descendants
-					# of self (or equal to self).
-					for p in d.predecessors():
-						if p.index == self.node.index or p in self.node.descendants:
-							EOHI[prod_index] += d.state_vars[self.period].in_transit_from(predecessor=p, raw_material=prod_index)
-
-		return EOHI
+		pass
 
 	@property
 	def echelon_inventory_level(self):
@@ -1150,20 +1040,7 @@ class NodeStateVars(object):
 		returns the echelon inventory level as a singleton. If node is multi-product, returns dict
 		whose keys are product indices and whose values are the corresponding echelon inventory levels. Read only.
 		"""
-		EIL = self.echelon_on_hand_inventory
-
-		if self.node.is_singleproduct:
-			for d in self.node.descendants + [self.node]:
-				if d in self.node.network.sink_nodes:
-					EIL -= d.state_vars[self.period].backorders
-		else:
-			for d in self.node.descendants + [self.node]:
-				backorders = d.state_vars[self.periods].backorders
-				for prod_index in self.node.product_indices:
-					if d in self.node.network.sink_nodes:
-						EIL[prod_index] -= backorders[prod_index]
-
-		return EIL
+		pass
 
 	def echelon_inventory_position(self, product=None, predecessor=None, raw_material=None):
 		"""Current echelon inventory position at node for product with index ``product``. 
@@ -1395,54 +1272,7 @@ class NodeStateVars(object):
 			Dict in which keys are old product indices and values are new product indices.
 
 		"""
-		# State variables indexed by product only.
-		for prod in self.node.products:
-			change_dict_key(self.demand_cumul, prod.index, old_to_new_prod_dict[prod.index])
-			change_dict_key(self.inventory_level, prod.index, old_to_new_prod_dict[prod.index])
-			change_dict_key(self.demand_met_from_stock, prod.index, old_to_new_prod_dict[prod.index])
-			change_dict_key(self.demand_met_from_stock_cumul, prod.index, old_to_new_prod_dict[prod.index])
-			change_dict_key(self.fill_rate, prod.index, old_to_new_prod_dict[prod.index])
-			old_rm_indices = list(self.raw_material_inventory.keys())
-			for rm_index in old_rm_indices:
-				change_dict_key(self.raw_material_inventory, rm_index, old_to_new_prod_dict[rm_index])
-			change_dict_key(self.order_quantity_fg, prod.index, old_to_new_prod_dict[prod.index])
-			change_dict_key(self.pending_finished_goods, prod.index, old_to_new_prod_dict[prod.index])
-
-		# State variables indexed by predecessor.
-		for p in self.node.predecessors(include_external=True):
-			p_index = p.index if p is not None else None
-			rm_indices = p.product_indices if p is not None else [self.node._external_supplier_dummy_product.index]
-			# Change rm index (inner level of nested dict).
-			for rm_index in rm_indices:
-				change_dict_key(self.inbound_shipment_pipeline[p_index], rm_index, old_to_new_prod_dict[rm_index])
-				change_dict_key(self.inbound_shipment[p_index], rm_index, old_to_new_prod_dict[rm_index])
-				change_dict_key(self.on_order_by_predecessor[p_index], rm_index, old_to_new_prod_dict[rm_index])
-				change_dict_key(self.order_quantity[p_index], rm_index, old_to_new_prod_dict[rm_index])
-				change_dict_key(self.inbound_disrupted_items[p_index], rm_index, old_to_new_prod_dict[rm_index])
-			# Change predecessor index (outer level of nested dict).
-			if p is not None:
-				# We don't need to change the node index for external supplier (only the rm index).
-				change_dict_key(self.inbound_shipment_pipeline, p_index, old_to_new_dict[p_index])
-				change_dict_key(self.inbound_shipment, p_index, old_to_new_dict[p_index])
-				change_dict_key(self.on_order_by_predecessor, p_index, old_to_new_dict[p_index])
-				change_dict_key(self.order_quantity, p_index, old_to_new_dict[p_index])
-				change_dict_key(self.inbound_disrupted_items, p_index, old_to_new_dict[p_index])
-
-		# State variables indexed by successor.
-		for s in self.node.successors(include_external=False):
-			# Change prod index (inner level of nested dict).
-			for prod_index in self.node.product_indices:
-				change_dict_key(self.inbound_order_pipeline[s.index], prod_index, old_to_new_prod_dict[prod_index])
-				change_dict_key(self.inbound_order[s.index], prod_index, old_to_new_prod_dict[prod_index])
-				change_dict_key(self.outbound_shipment[s.index], prod_index, old_to_new_prod_dict[prod_index])
-				change_dict_key(self.backorders_by_successor[s.index], prod_index, old_to_new_prod_dict[prod_index])
-				change_dict_key(self.outbound_disrupted_items[s.index], prod_index, old_to_new_prod_dict[prod_index])
-			# Change successor index (outer level of nested dict).
-			change_dict_key(self.inbound_order_pipeline, s.index, old_to_new_dict[s.index])
-			change_dict_key(self.inbound_order, s.index, old_to_new_dict[s.index])
-			change_dict_key(self.outbound_shipment, s.index, old_to_new_dict[s.index])
-			change_dict_key(self.backorders_by_successor, s.index, old_to_new_dict[s.index])
-			change_dict_key(self.outbound_disrupted_items, s.index, old_to_new_dict[s.index])
+		pass
 
 	def deep_equal_to(self, other, rel_tol=1e-8):
 		"""Check whether object "deeply equals" ``other``, i.e., if all attributes are
@@ -1464,41 +1294,5 @@ class NodeStateVars(object):
 		bool
 			``True`` if the two state variables objects are equal, ``False`` otherwise.
 		"""
-
-		if (self.node is not None and other.node is None) or (
-				self.node is None and other.node is not None): return False
-		if self.node is not None and other.node is not None:
-			if is_integer(self.node) and is_integer(other.node):
-				if self.node != other.node: return False
-			elif not is_integer(self.node) and not is_integer(other.node):
-				if self.node.index != other.node.index: return False
-			else:
-				return False
-		if self.period != other.period: return False
-		if self.inbound_shipment_pipeline != other.inbound_shipment_pipeline: return False
-		if self.inbound_shipment != other.inbound_shipment: return False
-		if self.inbound_order_pipeline != other.inbound_order_pipeline: return False
-		if self.inbound_order != other.inbound_order: return False
-		if self.outbound_shipment != other.outbound_shipment: return False
-		if self.on_order_by_predecessor != other.on_order_by_predecessor: return False
-		if self.backorders_by_successor != other.backorders_by_successor: return False
-		if self.outbound_disrupted_items != other.outbound_disrupted_items: return False
-		if self.inbound_disrupted_items != other.inbound_disrupted_items: return False
-		if self.order_quantity != other.order_quantity: return False
-		if self.order_quantity_fg != other.order_quantity_fg: return False
-		if self.raw_material_inventory != other.raw_material_inventory: return False
-		if self.pending_finished_goods != other.pending_finished_goods: return False
-		if self.inventory_level != other.inventory_level: return False
-		if self.disrupted != other.disrupted: return False
-		if self.holding_cost_incurred != other.holding_cost_incurred: return False
-		if self.stockout_cost_incurred != other.stockout_cost_incurred: return False
-		if self.in_transit_holding_cost_incurred != other.in_transit_holding_cost_incurred: return False
-		if self.revenue_earned != other.revenue_earned: return False
-		if self.total_cost_incurred != other.total_cost_incurred: return False
-		if self.demand_cumul != other.demand_cumul: return False
-		if self.demand_met_from_stock != other.demand_met_from_stock: return False
-		if self.demand_met_from_stock_cumul != other.demand_met_from_stock_cumul: return False
-		if self.fill_rate != other.fill_rate: return False
-
-		return True
+		pass
 

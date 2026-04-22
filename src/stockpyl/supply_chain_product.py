@@ -214,14 +214,12 @@ class SupplyChainProduct(object):
 	
 	@property
 	def index(self):
-		return self._index
+		pass
 
 	@index.setter
 	def index(self, value):
 		# Raise error if index is non-integer, or if it is negative and this is not a dummy product.
-		if not is_integer(value) or (value < 0 and not self.is_dummy):
-			raise ValueError('Product index must be a non-negative integer.')
-		self._index = value
+		pass
 
 	# Properties and functions related to bill of materials.
 
@@ -249,30 +247,7 @@ class SupplyChainProduct(object):
 		ValueError
 			If ``self.index is None`` or ``raw_material is None``.
 		"""
-		if self.network is not None:
-			_, rm_ind = self.network.parse_product(raw_material)
-		elif is_integer(raw_material):
-			rm_ind = raw_material
-		elif raw_material is None:
-			rm_ind = None
-		else:
-			rm_ind = raw_material.index
-
-		if self.index < 0 or rm_ind < 0:
-			raise ValueError('You cannot set the BOM for dummy products (products with index < 0).')
-		
-		# Are we adding a BOM relationship?
-		if num_needed:
-			# Set self._bill_of_materials[rm_ind].
-			self._bill_of_materials[rm_ind] = num_needed
-		else:
-			# We are removing a BOM relationship.
-			self._bill_of_materials.pop(rm_ind, None)
-
-		# Rebuild node and product info throughout network.
-		if self.network:
-			self.network._build_node_attributes()
-			self.network._build_product_attributes()
+		pass
 	
 	def get_bill_of_materials(self, raw_material):
 		"""Return the number of units of ``raw_material`` that are required in order
@@ -326,24 +301,21 @@ class SupplyChainProduct(object):
 
 		Read only.
 		"""
-		return self._bill_of_materials
+		pass
 
 	@property
 	def raw_materials(self):
 		"""A list of all raw materials required to make this product, as |class_product| objects. 
 		If a given raw material is registered in the product's BOM but has not been added
 		to the network (or any of its nodes), the raw material is not included in the list. Read only."""
-		if self.network is None:
-			raise ValueError('self.network cannot be None when calling raw_materials.')
-		return [self.network.products_by_index[rm_index] for rm_index in self.bill_of_materials_dict.keys() \
-				if self.BOM(rm_index) > 0 and rm_index in self.network.products_by_index]
+		pass
 
 	@property
 	def raw_material_indices(self):
 		"""A list of the indices of all raw materials required to make this product. 
 		If a given raw material is registered in the product's BOM but has not been added
 		to the network (or any of its nodes), the raw material is not included in the list. Read only."""
-		return [rm.index for rm in self.raw_materials]
+		pass
 
 	# Properties and functions related to network structure.
 
@@ -352,44 +324,42 @@ class SupplyChainProduct(object):
 		"""A list of all nodes in the network that handle this product, 
 		as |class_node| objects. Read only.
 		"""		
-		return [node for node in self.network.nodes if self.index in node.product_indices]
+		pass
 	
 	@property
 	def handling_node_indices(self):
 		"""A list of indices of all nodes in the network that handle this product.
 		Read only.
 		"""
-		return [node.index for node in self.handling_nodes()]
+		pass
 
 	# Properties related to input parameters.
 	@property
 	def holding_cost(self):
 		"""An alias for ``local_holding_cost``. Read only.
 		"""
-		return self.local_holding_cost
+		pass
 	
 	@property
 	def lead_time(self):
 		"""An alias for ``shipment_lead_time``."""
-		return self.shipment_lead_time
+		pass
 
 	@lead_time.setter
 	def lead_time(self, value):
 		"""An alias for ``shipment_lead_time``."""
-		self.shipment_lead_time = value
+		pass
 
 	@property
 	def inventory_policy(self):
-		return self._inventory_policy
+		pass
 	
 	@inventory_policy.setter
 	def inventory_policy(self, value):
 		# Set _inventory_policy, and also set _inventory_policy's product.
 		# Note that _inventory_policy.node cannot be set here, because we don't know the node from
 		# within the product.
-		self._inventory_policy = value
-		if self._inventory_policy:
-			self._inventory_policy.product_index = self.index
+		pass
 
 
 	# Special methods.
@@ -492,44 +462,7 @@ class SupplyChainProduct(object):
 		bool
 			``True`` if the two products are equal, ``False`` otherwise.
 		"""
-
-		# Initialize name of violating attribute (used for debugging) and equality flag.
-		viol_attr = None
-		eq = True
-
-		if other is None:
-			eq = False
-		else:
-			# Special handling for some attributes.
-			for attr in self._DEFAULT_VALUES.keys():
-				if attr in ('network', 'local_holding_cost_function', 'stockout_cost_function'):
-					# Ignore.
-					pass
-				elif attr == '_inventory_policy':
-					# Compare inventory policies.
-					if self.inventory_policy != other.inventory_policy:
-						viol_attr = attr
-						eq = False
-				elif attr in ('local_holding_cost', 'echelon_holding_cost', 'in_transit_holding_cost', \
-							  'stockout_cost', 'revenue', 'initial_inventory_level', 'initial_orders',
-							  'initial_shipments', 'order_capacity'):
-					# These attributes need approximate comparisons.
-					if not isclose(getattr(self, attr) or 0, getattr(other, attr) or 0, rel_tol=rel_tol):
-						viol_attr = attr
-						eq = False
-				elif attr in ('demand_source', 'disruption_process'):
-					# Check for None in object or object type.
-					if (getattr(self, attr) is None and getattr(other, attr) is not None) or \
-							(getattr(self, attr) is not None and getattr(other, attr) is None) or \
-							getattr(self, attr) != getattr(other, attr):
-						viol_attr = attr
-						eq = False
-				else:
-					if getattr(self, attr) != getattr(other, attr):
-						viol_attr = attr
-						eq = False
-
-		return eq
+		pass
 
 	def to_dict(self):
 		"""Convert the |class_product| object to a dict. Converts the object recursively,
@@ -643,28 +576,5 @@ class SupplyChainProduct(object):
 		|class_product|
 			The product object converted from the node.
 		"""
-		if the_node is None:
-			product = cls()
-		else:
-			# Build empty SupplyChainProduct.
-			product = cls(the_node.index)
-			# Fill attributes.
-			for attr in cls._DEFAULT_VALUES.keys():
-				# Some attributes require special handling.
-				if attr in ('demand_source', 'disruption_process'):
-					value = copy.deepcopy(getattr(the_node, attr))
-				elif attr == '_inventory_policy':
-					value = copy.deepcopy(getattr(the_node, attr))
-					# Set policy's node to None.
-					value.node = None
-					# Remove "_" from attr so we are setting the property, not the attribute.
-					attr = 'inventory_policy'
-				else:
-					if hasattr(the_node, attr):
-						value = getattr(the_node, attr)
-					else:
-						value = cls._DEFAULT_VALUES[attr]
-				setattr(product, attr, value)
-
-		return product
+		pass
 

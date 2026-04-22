@@ -139,11 +139,7 @@ def standard_normal_second_loss(z):
 		(0.01880706693657111, 1.326192933063429)
 
 	"""
-
-	L2 = 0.5 * ((z**2 + 1) * (1 - norm.cdf(z)) - z * norm.pdf(z))
-	L2_bar = 0.5 * (z**2 + 1) - L2
-
-	return L2, L2_bar
+	pass
 
 
 def normal_loss(x, mean, sd):
@@ -249,13 +245,7 @@ def normal_second_loss(x, mean, sd):
 		(0.21486028212500707, 10.765139717874998)
 
 	"""
-	z = (x - mean) / sd
-
-	L2, L2_bar = standard_normal_second_loss(z)
-	n = sd**2 * L2
-	n_bar = sd**2 * L2_bar
-
-	return n, n_bar
+	pass
 
 
 def standard_normal_loss_dict(start=-4, stop=4, step=0.01, complementary=False):
@@ -294,16 +284,7 @@ def standard_normal_loss_dict(start=-4, stop=4, step=0.01, complementary=False):
 		and whose values are the standard normal loss function
 		values corresponding to those keys.
 	"""
-	
-	# Build list of z values.
-	z = start
-	z_list = []
-	while z < stop:
-		z_list.append(z)
-		z += step
-	
-	# Build and return dictionary.
-	return {z: standard_normal_loss(z)[1 if complementary else 0] for z in z_list}
+	pass
 
 	
 def lognormal_loss(x, mu, sigma):
@@ -350,18 +331,7 @@ def lognormal_loss(x, mu, sigma):
 		>>> lognormal_loss(10, 2, 0.3)
 		(0.28364973888106326, 2.5544912009711833)
 	"""
-	# Calculate E[X].
-	E = math.exp(mu + sigma**2/2)
-
-	if x > 0:
-		n = E * norm.cdf((mu + sigma**2 - math.log(x)) / sigma) \
-			- x * (1 - norm.cdf((math.log(x) - mu) / sigma))
-		n_bar = x - E + n
-	else:
-		n = E - x
-		n_bar = 0
-
-	return n, n_bar
+	pass
 
 
 def exponential_loss(x, mu):
@@ -416,17 +386,7 @@ def exponential_loss(x, mu):
 		>>> exponential_loss(1, 0.2)
 		(4.0936537653899085, 0.09365376538990855)
 	"""
-	# Check that x >= 0.
-	if x < 0:
-		raise ValueError("x must be >= 0.")
-
-	# Calculate E[X].
-	E = 1.0 / mu
-
-	n = math.exp(-mu * x) / mu
-	n_bar = x - E + n
-
-	return n, n_bar
+	pass
 
 
 def exponential_second_loss(x, mu):
@@ -483,18 +443,7 @@ def exponential_second_loss(x, mu):
 		(20.46826882694954, 0.031731173050459915)
 
 	"""
-	# Check that x >= 0.
-	if x < 0:
-		raise ValueError("x must be >= 0.")
-
-	# Calculate E[X] and Var[X].
-	E = 1.0 / mu
-	V = 1.0 / mu**2
-
-	n = math.exp(-mu * x) / mu**2
-	n_bar = 0.5 * ((x - E)**2 + V) - n
-
-	return n, n_bar
+	pass
 
 
 def gamma_loss(x, a, b):
@@ -559,19 +508,7 @@ def gamma_loss(x, a, b):
 		>>> gamma_loss(4, 2, 3)
 		(2.635971381157268, 0.635971381157268)
 	"""
-	# Check that x > 0.
-	if x <= 0:
-		raise ValueError("x must be > 0.")
-
-	# Calculate f(x), F(x), and E[X].
-	f = gamma.pdf(x, a, scale=b)
-	F = gamma.cdf(x, a, scale=b)
-	E = gamma.mean(a, scale=b)
-
-	n = ((a - x/b) * (1 - F) + x * f) * b
-	n_bar = x - E + n
-
-	return n, n_bar
+	pass
 
 
 def gamma_second_loss(x, a, b):
@@ -638,20 +575,7 @@ def gamma_second_loss(x, a, b):
 		(10.280288386513346, 0.7197116134866537)
 
 	"""
-	# Check that x >= 0.
-	if x < 0:
-		raise ValueError("x must be >= 0.")
-
-	# Calculate f(x), F(x), and E[X].
-	f = gamma.pdf(x, a, scale=b)
-	F = gamma.cdf(x, a, scale=b)
-	E = a * b
-	V = a * b**2
-
-	n = 0.5 * (((a - x/b)**2 + a) * (1 - F) + (a - x/b + 1) * x * f) * b**2
-	n_bar = 0.5 * ((x - E)**2 + V) - n
-
-	return n, n_bar
+	pass
 
 
 def uniform_loss(x, a, b):
@@ -701,14 +625,7 @@ def uniform_loss(x, a, b):
 		>>> uniform_loss(4, 2, 8)
 		(1.3333333333333333, 0.3333333333333333)
 	"""
-	# Check that a <= x <= b.
-	if x < a or x > b:
-		raise ValueError("x must be >= a and <= b.")
-
-	n = (b - x)**2 / (2 * (b - a))
-	n_bar = (x - a)**2 / (2 * (b - a))
-
-	return n, n_bar
+	pass
 
 
 def uniform_second_loss(x, a, b):
@@ -760,14 +677,7 @@ def uniform_second_loss(x, a, b):
 		(1.7777777777777777, 0.2222222222222222)
 
 	"""
-	# Check that a <= x <= b.
-	if x < a or x > b:
-		raise ValueError("x must be >= a and <= b.")
-
-	n2 = (b - x)**3 / (6 * (b - a))
-	n2_bar = (x - a)**3 / (6 * (b - a))
-
-	return n2, n2_bar
+	pass
 
 
 def continuous_loss(x, distrib):
@@ -835,21 +745,7 @@ def continuous_loss(x, distrib):
 	two ``rv_continuous`` objects generate the distribution.)
 
 	"""
-	# Find values lb and ub such that F(lb) ~ 0 and F(ub) ~ 1.
-	# (These will be the ranges for integration.)
-	lb = distrib.ppf(1.0e-10)
-	ub = distrib.ppf(1.0 - 1.0e-10)
-
-	# Calculate loss functions.
-	n = distrib.expect(lambda y: max(y - x, 0), lb=x, ub=ub)
-	n_bar = distrib.expect(lambda y: max(x - y, 0), lb=lb, ub=x)
-
-	# Original version; the new version seems to be more accurate (and maybe
-	# faster).
-#	n = quad(lambda y: 1 - distrib.cdf(y), x, float("inf"))[0]
-#	n_bar = quad(lambda y: distrib.cdf(y), -float("inf"), x)[0]
-
-	return n, n_bar
+	pass
 
 
 def continuous_second_loss(x, distrib):
@@ -918,25 +814,7 @@ def continuous_second_loss(x, distrib):
 	two ``rv_continuous`` objects generate the distribution.)
 
 	"""
-	# Find values lb and ub such that F(lb) ~ 0 and F(ub) ~ 1.
-	# (These will be the ranges for integration.)
-	lb = distrib.ppf(1.0e-10)
-	ub = distrib.ppf(1.0 - 1.0e-10)
-
-	# Find E[X] and Var[X].
-#	E, V = distrib.stats(moments='mv')
-
-	# Calculate loss functions.
-	n2 = 0.5 * distrib.expect(lambda y: max(y - x, 0)**2, lb=x, ub=ub)
-	n2_bar = 0.5 * distrib.expect(lambda y: max(x - y, 0)**2, lb=lb, ub=x)
-	#n2_bar = 0.5 * ((x - E)**2 + V) - n2
-
-	# Original version; the new version seems to be more accurate (and maybe
-	# faster).
-#	n = quad(lambda y: 1 - distrib.cdf(y), x, float("inf"))[0]
-#	n_bar = quad(lambda y: distrib.cdf(y), -float("inf"), x)[0]
-
-	return n2, n2_bar
+	pass
 
 
 ####################################################
@@ -990,18 +868,7 @@ def poisson_loss(x, mean):
 		>>> poisson_loss(18, 15)
 		(0.5176095282584724, 3.5176095282584723)
 	"""
-	# Check for integer x.
-	if not is_integer(x):
-		raise ValueError("x must be an integer")
-
-	# Calculate f(x) and F(x).
-	f = poisson.pmf(x, mean)
-	F = poisson.cdf(x, mean)
-
-	n = -(x - mean) * (1 - F) + mean * f
-	n_bar = (x - mean) * F + mean * f
-
-	return n, n_bar
+	pass
 
 
 def poisson_second_loss(x, mean):
@@ -1052,18 +919,7 @@ def poisson_second_loss(x, mean):
 		>>> poisson_second_loss(18, 15)
 		(0.848340302917789, 12.651659697082211)
 	"""
-	# Check for integer x.
-	if not is_integer(x):
-		raise ValueError("x must be an integer")
-
-	# Calculate f(x) and F(x).
-	f = poisson.pmf(x, mean)
-	F = poisson.cdf(x, mean)
-
-	n2 = 0.5 * (((x - mean)**2 + x) * (1 - F) - mean * (x - mean) * f)
-	n2_bar = 0.5 * (((x - mean)**2 + x) * F + mean * (x - mean) * f)
-
-	return n2, n2_bar
+	pass
 
 
 def geometric_loss(x, p):
@@ -1129,17 +985,7 @@ def geometric_loss(x, p):
 		>>> geometric_loss(7, 0.2)
 		(1.0485760000000004, 3.0485760000000006)
 	"""
-	# Check for integer x.
-	if not is_integer(x):
-		raise ValueError("x must be an integer")
-
-	# Calculate E[X].
-	E = 1.0 / p
-
-	n = ((1 - p) / p) * (1 - p)**(x-1)
-	n_bar = x - E + n
-
-	return n, n_bar
+	pass
 
 
 def geometric_second_loss(x, p):
@@ -1206,18 +1052,7 @@ def geometric_second_loss(x, p):
 		>>> geometric_second_loss(7, 0.2)
 		(4.194304000000002, 8.805695999999998)
 	"""
-	# Check for integer x.
-	if not is_integer(x):
-		raise ValueError("x must be an integer")
-
-	# Calculate f(x) and F(x).
-	E = 1.0 / p
-	V = (1.0 - p) / p**2
-
-	n2 = ((1 - p) / p)**2 * (1 - p)**(x - 1)
-	n2_bar = 0.5 * ((x - E)**2 + (x - E) + V) - n2
-
-	return n2, n2_bar
+	pass
 
 
 def negative_binomial_loss(x, r=None, p = None, mean=None, sd=None):
@@ -1308,37 +1143,7 @@ def negative_binomial_loss(x, r=None, p = None, mean=None, sd=None):
 		>>> negative_binomial_loss(14, mean=23, sd=8)
 		(9.326459980156931, 0.32645998015693145)
 	"""
-
-	# Check for integer x.
-	if not is_integer(x):
-		raise ValueError("x must be an integer")
-
-	# Check that correct parameters have been provided.
-	if (r is None or p is None) and (mean is None or sd is None):
-		raise ValueError("Either r and p or mean and sd must be provided")
-
-	# Calculate mean and sd from r and p, or vice-versa.
-	if r is None or p is None:
-		r = 1.0 * mean ** 2 / (sd ** 2 - mean)
-		p = 1 - (sd ** 2 - mean) / (sd ** 2)
-	else:
-		mean = (1 - p) * r / p
-		sd = math.sqrt((1 - p) * r) / p
-
-	# Check that mean < sigma^2.
-	if not mean < sd ** 2:
-		raise ValueError("mean must be less than variance")
-
-	beta = (1 - p) / p
-
-	# Calculate f(x) and F(x).
-	f = nbinom.pmf(x, r, p)
-	F = nbinom.cdf(x, r, p)
-
-	n = -(x - r * beta) * (1 - F) + (x + r) * beta * f
-	n_bar = x - mean + n
-
-	return n, n_bar
+	pass
 
 
 def negative_binomial_second_loss(x, r=None, p=None, mean=None, sd=None):
@@ -1432,37 +1237,7 @@ def negative_binomial_second_loss(x, r=None, p=None, mean=None, sd=None):
 		(67.10108087745232, 0.8989191225476816)
 
 	"""
-	# Check for integer x.
-	if not is_integer(x):
-		raise ValueError("x must be an integer")
-
-	# Check that correct parameters have been provided.
-	if (r is None or p is None) and (mean is None or sd is None):
-		raise ValueError("Either r and p or mean and sd must be provided")
-
-	# Calculate mean and sd from r and p, or vice-versa.
-	if r is None or p is None:
-		r = 1.0 * mean ** 2 / (sd ** 2 - mean)
-		p = 1 - (sd ** 2 - mean) / (sd ** 2)
-	else:
-		mean = (1 - p) * r / p
-		sd = math.sqrt((1 - p) * r) / p
-
-	# Check that mean < sigma^2.
-	if not mean < sd ** 2:
-		raise ValueError("mean must be less than variance")
-
-	beta = (1 - p) / p
-
-	# Calculate f(x) and F(x).
-	f = nbinom.pmf(x, r, p)
-	F = nbinom.cdf(x, r, p)
-
-	n = 0.5 * ((r * (r + 1) * beta**2 - 2 * r * beta * x + x * (x + 1)) * (1 - F) \
-		+ ((r + 1) * beta - x) * (x + r) * beta * f)
-	n_bar = 0.5 * ((x - mean)**2 + (x - mean) + sd**2) - n
-
-	return n, n_bar
+	pass
 
 
 def discrete_loss(x, distrib=None, pmf=None):
@@ -1537,39 +1312,7 @@ def discrete_loss(x, distrib=None, pmf=None):
 		>>> discrete_loss(4, my_dist)
 		(2.048, 1.048)
 	"""
-	# Check for integer x.
-	if not is_integer(x):
-		raise ValueError("x must be an integer")
-
-	# Check that either distribution or pmf have been supplied.
-	if (distrib is None) and (pmf is None):
-		raise ValueError("must provide distrib or pmf")
-
-	if distrib is not None:
-		# rv_discrete object has been provided.
-		n_bar = float(np.sum([distrib.cdf(range(int(x)))]))
-		n = n_bar - x + distrib.mean()
-
-		# Old (slower) method:
-		# n = 0.0
-		# y = x
-		# comp_cdf = 1 - distrib.cdf(y)
-		# while comp_cdf > 1.0e-12:
-		# 	n += comp_cdf
-		# 	y += 1
-		# 	comp_cdf = 1 - distrib.cdf(y)
-		#
-		# n_bar = 0.0
-		# for y in range(0, int(x)):
-		# 	n_bar += distrib.cdf(y)
-	else:
-		# pmf dict has been provided.
-		x_values = list(pmf.keys())
-		x_values.sort()
-		n = float(np.sum([(y - x) * pmf[y] for y in x_values if y >= x]))
-		n_bar = float(np.sum([(x - y) * pmf[y] for y in x_values if y <= x]))
-
-	return n, n_bar
+	pass
 
 
 def discrete_second_loss(x, distrib=None, pmf=None):
@@ -1648,32 +1391,7 @@ def discrete_second_loss(x, distrib=None, pmf=None):
 		>>> discrete_loss(4, my_dist)
 		(2.048, 1.048)
 	"""
-	# Check for integer x.
-	if not is_integer(x):
-		raise ValueError("x must be an integer")
-
-	# Check that either distribution or pmf have been supplied.
-	if (distrib is None) and (pmf is None):
-		raise ValueError("must provide distrib or pmf")
-
-	if distrib is not None:
-		# rv_discrete object has been provided.
-
-		# Calculate E[X] and Var[x].
-		E, V = distrib.stats(moments='mv')
-
-		# Calculate loss functions.
-		n2_bar = float(np.dot([np.subtract(x, range(int(x)))], distrib.cdf(range(int(x)))))
-		n2 = 0.5 * ((x - E)**2 + (x - E) + V) - n2_bar
-
-	else:
-		# pmf dict has been provided.
-		x_values = list(pmf.keys())
-		x_values.sort()
-		n2 = 0.5 * float(np.sum([(y - x) * (y - x - 1) * pmf[y] for y in x_values if y >= x]))
-		n2_bar = 0.5 * float(np.sum([(x - y) * (x + 1 - y) * pmf[y] for y in x_values if y <= x]))
-
-	return n2, n2_bar
+	pass
 
 
 

@@ -228,28 +228,12 @@ class SupplyChainNode(object):
 
 	@property
 	def index(self):
-		return self._index
+		pass
 	
 	@index.setter
 	def index(self, value):
 		# Raise error if index is not a non-negative integer.
-		if not is_integer(value) or value < 0:
-			raise ValueError('Node index must be a non-negative integer.')
-		self._index = value
-
-		# If node has a dummy product, replace it with a new one to update its index.
-		if self._dummy_product:
-			self._remove_dummy_product()
-			self._add_dummy_product()
-			self._external_supplier_dummy_product = SupplyChainProduct(self._dummy_product.index - 1, is_dummy=True)
-		# Replace external supplier dummy product.
-		self._external_supplier_dummy_product = \
-			SupplyChainProduct(SupplyChainNode._external_supplier_dummy_product_index_from_node_index(self.index), is_dummy=True)
-		
-		# Rebuild node- and product-related attributes in network.
-		if self.network is not None:
-			self.network._build_node_attributes()
-			self.network._build_product_attributes()
+		pass
 
 	# Properties related to input parameters.
 
@@ -257,33 +241,26 @@ class SupplyChainNode(object):
 	def holding_cost(self):
 		"""An alias for ``local_holding_cost``. Read only.
 		"""
-		return self.local_holding_cost
+		pass
 
 	@property
 	def lead_time(self):
-		return self.shipment_lead_time
+		pass
 
 	@lead_time.setter
 	def lead_time(self, value):
-		self.shipment_lead_time = value
+		pass
 
 	@property
 	def inventory_policy(self):
-		return self._inventory_policy
+		pass
 
 	@inventory_policy.setter
 	def inventory_policy(self, value):
 		# Set ``_inventory_policy``, and also set ``_inventory_policy``'s ``node`` attribute to self.
 		# If ``value`` is a dict (for multi-product), set ``node`` and ``product`` attributes of the policy 
 		# for each product in the dict.
-		self._inventory_policy = value
-		if self._inventory_policy is not None:
-			if is_dict(value):
-				for prod, _ in value.items():
-					self._inventory_policy[prod].node = self
-					self._inventory_policy[prod].product = prod
-			else:
-				self._inventory_policy.node = self
+		pass
 
 	# Properties and functions related to network structure.
  
@@ -292,27 +269,14 @@ class SupplyChainNode(object):
 		"""``True`` if the node has an external supplier (i.e., if its ``supply_type`` is not ``None``),
 		``False`` otherwise.
 		"""
-		has_ext_supp = False
-		for prod_ind in self.product_indices:
-			if self.get_attribute('supply_type', product=prod_ind) is not None:
-				has_ext_supp = True
-				break
-		
-		return has_ext_supp
+		pass
 
 	@property
 	def has_external_customer(self):
 		"""``True`` if the node has an external customer (i.e., if its ``demand_source`` is not ``None``),
 		``False`` otherwise.
 		"""
-		has_ext_cust = False
-		for prod_ind in self.product_indices:
-			ds = self.get_attribute('demand_source', product=prod_ind)
-			if ds is not None and ds.type is not None:
-				has_ext_cust = True
-				break
-		
-		return has_ext_cust
+		pass
 
 	def predecessors(self, include_external=False):
 		"""Return a list of all predecessors of the node, as |class_node| objects.
@@ -400,9 +364,7 @@ class SupplyChainNode(object):
 		A descendant is a node that is downstream from the node but not necessarily directly
 		adjacent; that is, a node that can be reached from the node via a directed path. Read only.
 		"""
-		G = self.network.networkx_digraph()
-		desc = nx.descendants(G, self.index)
-		return [self.network.nodes_by_index[d] for d in desc]
+		pass
 
 	@property
 	def ancestors(self):
@@ -411,9 +373,7 @@ class SupplyChainNode(object):
 		adjacent; that is, a node from which we can reach the node via a directed path.
 		Read only.
 		"""
-		G = self.network.networkx_digraph()
-		anc = nx.ancestors(G, self.index)
-		return [self.network.nodes_by_index[a] for a in anc]
+		pass
 
 	@property
 	def neighbors(self):
@@ -425,20 +385,14 @@ class SupplyChainNode(object):
 		AttributeError
 			If ``network`` attribute is ``None``.
 		"""
-		if self.network is None:
-			raise ValueError('neighbors() cannot be called if network attribute is None. Use neighbor_indices() instead.')
-
-		return [self.network.nodes_by_index[n_index] for n_index in self.neighbor_indices]
+		pass
 
 	@property
 	def neighbor_indices(self):
 		"""A list of indices of all neighbors (successors and predecessors) of the node.
 		Read only.
 		"""
-		neighbor_indices = copy.deepcopy(self.successor_indices())
-		neighbor_indices += copy.deepcopy(self.predecessor_indices()) # this assumes no predecessor can also be a successor
-	
-		return neighbor_indices
+		pass
 
 	def validate_predecessor(self, predecessor, raw_material=None, network_BOM=True, err_on_multiple_preds=True):
 		"""Confirm that ``predecessor`` is a valid predecessor of node:
@@ -554,33 +508,19 @@ class SupplyChainNode(object):
 			If ``successor`` is ``None`` and the node has no external customer 
 			and has 0 or >1 successor nodes.
 		"""
-
-		succ_indices = self.successor_indices(include_external=False)
-		if successor is None:
-			if len(succ_indices) == 1:
-				return self.network.parse_node(succ_indices[0])
-			elif None in self.successor_indices(include_external=True):
-				return None, None
-			else:
-				raise ValueError(f'successor cannot be None if the node has no external customer and has 0 or >1 successor nodes.')
-		else:
-			succ_node, succ_ind = self.network.parse_node(successor) # raises TypeError on bad type
-			if succ_ind not in succ_indices:
-				raise ValueError(f'Node {succ_ind} is not a successor of node {self.index}.')
-			else:
-				return succ_node, succ_ind
+		pass
 		
 	# Properties and functions related to products and bill of materials.
 
 	@property
 	def products(self):
 		"""A list containing products handled by the node. Read only."""			
-		return self._products
+		pass
 
 	@property
 	def product_indices(self):
 		"""A list of indices of all products handled at the node. Read only."""
-		return self._product_indices
+		pass
 	
 	@property
 	def products_by_index(self):
@@ -588,17 +528,17 @@ class SupplyChainNode(object):
 		product indices and the values are the corresponding |class_product| objects.
 		For example, ``self.products_by_index[4]`` is a |class_product| object for the product 
 		with index 4. Read only. """
-		return self._products_by_index
+		pass
 
 	@property
 	def is_multiproduct(self):
 		"""Returns ``True`` if the node handles multiple products, ``False`` otherwise. Read only."""
-		return len(self.product_indices) > 1
+		pass
 
 	@property
 	def is_singleproduct(self):
 		"""Returns ``True`` if the node handles a single product, ``False`` otherwise. Read only."""
-		return not self.is_multiproduct
+		pass
 
 	def _build_product_attributes(self):
 		"""Build product-related attributes that are derived from other attributes,
@@ -728,9 +668,7 @@ class SupplyChainNode(object):
 		list_of_products : list of |class_product| objects
 			The list of products to add to the node.
 		"""
-
-		for prod in list_of_products:
-			self.add_product(prod)
+		pass
 
 	def remove_product(self, product):
 		"""Remove ``product`` from the node. ``product`` may be either a |class_product| object or
@@ -1029,16 +967,7 @@ class SupplyChainNode(object):
 			If ``product`` is not found among the node's products, and it's not the case that ``product is None`` and
 			this is a single-product node.
 		"""
-		# Validate parameters.
-		prod_obj, _ = self.validate_product(product)
-
-		suppliers = []
-		for pred, rm in self.supplier_raw_material_pairs_by_product(product=prod_obj, \
-									return_indices=return_indices, network_BOM=network_BOM):
-			if pred not in suppliers:	
-				suppliers.append(pred)
-		
-		return suppliers
+		pass
 
 	def raw_material_suppliers_by_raw_material(self, raw_material=None, return_indices=False, network_BOM=True):
 		"""Return a list of all predecessors that supply the node with ``raw_material``.
@@ -1379,7 +1308,7 @@ class SupplyChainNode(object):
 		Some assembly-system algorithms assume that the nodes are indexed
 		in order of forward echelon lead time. Read only.
 		"""
-		return int(self.shipment_lead_time + np.sum([d.shipment_lead_time for d in self.descendants]))
+		pass
 
 	@property
 	def equivalent_lead_time(self):
@@ -1395,11 +1324,7 @@ class SupplyChainNode(object):
 
 		Read only.
 		"""
-		if self.index == np.min(self.network.node_indices):
-			return self.forward_echelon_lead_time
-		else:
-			return self.forward_echelon_lead_time - \
-				self.network.nodes_by_index[self.index - 1].forward_echelon_lead_time
+		pass
 
 	@property
 	def derived_demand_mean(self):
@@ -1407,14 +1332,7 @@ class SupplyChainNode(object):
 		Mean of derived demand, i.e., external demand at node and all of its descendants.
 		Read only.
 		"""
-		if self.demand_source is not None and self.demand_source.type == 'N':
-			DDM = self.demand_source.mean
-		else:
-			DDM = 0
-		for d in self.descendants:
-			if d.demand_source is not None and d.demand_source.type == 'N':
-				DDM += d.demand_source.mean
-		return DDM
+		pass
 
 	@property
 	def derived_demand_standard_deviation(self):
@@ -1422,14 +1340,7 @@ class SupplyChainNode(object):
 		Standard deviation of derived demand, i.e., external demand at node and all of its descendants.
 		Read only.
 		"""
-		if self.demand_source is not None and self.demand_source.type == 'N':
-			DDV = self.demand_source.standard_deviation ** 2
-		else:
-			DDV = 0
-		for d in self.descendants:
-			if d.demand_source is not None and d.demand_source.type == 'N':
-				DDV += d.demand_source.standard_deviation ** 2
-		return math.sqrt(DDV)
+		pass
 
 	# Properties related to state variables.
 
@@ -1439,7 +1350,7 @@ class SupplyChainNode(object):
 		An alias for the most recent set of state variables, i.e., for the
 		current period. (Period is determined from ``self.network.period``). Read only.
 		"""
-		return self.state_vars[self.network.period]
+		pass
 
 	@property
 	def disrupted(self):
@@ -1448,10 +1359,7 @@ class SupplyChainNode(object):
 		(Works even if the node has no |class_disruption_process| object in its
 		``disruption_process`` attribute.)
 		"""
-		if self.disruption_process is None:
-			return False
-		else:
-			return self.disruption_process.disrupted
+		pass
 
 	# Special methods.
 
@@ -1592,71 +1500,7 @@ class SupplyChainNode(object):
 		bool
 			``True`` if the two nodes are equal, ``False`` otherwise.
 		"""
-
-		# Initialize name of violating attribute (used for debugging) and equality flag.
-		viol_attr = None
-		eq = True
-
-		if other is None:
-			eq = False
-		else:
-			# Special handling for some attributes.
-			for attr in self._DEFAULT_VALUES.keys():
-				if attr in ('network', 'local_holding_cost_function', 'stockout_cost_function', 'state_vars'):
-					# Ignore.
-					pass
-				elif attr == '_product_indices':
-					if set(self.product_indices) != set(other.product_indices):
-						viol_attr = attr
-						eq = False
-				elif attr in ('_products', '_products_by_index'):
-					# Do nothing.
-					pass
-				elif attr == '_predecessor_indices':
-					if set(self.predecessor_indices()) != set(other.predecessor_indices()):
-						viol_attr = attr
-						eq = False
-				elif attr == '_successor_indices':
-					if set(self.successor_indices()) != set(other.successor_indices()):
-						viol_attr = attr
-						eq = False
-				elif attr == '_inventory_policy':
-					# Compare inventory policies.
-					if self.inventory_policy != other.inventory_policy:
-						viol_attr = attr
-						eq = False
-				elif attr in ('local_holding_cost', 'echelon_holding_cost', 'in_transit_holding_cost', 
-							  'stockout_cost', 'revenue', 'initial_inventory_level', 'initial_orders',
-							  'initial_shipments','demand_bound_constant', 'units_required', 'net_demand_mean',
-							  'net_demand_standard_deviation', 'order_capacity'):
-					# These attributes need approximate comparisons. Check first whether it's a dict or singleton.
-					self_attr = getattr(self, attr)
-					other_attr = getattr(other, attr)
-					if (is_dict(self_attr) and not is_dict(other_attr)) or (not is_dict(self_attr) and is_dict(other_attr)) \
-						or (is_dict(self_attr) and set(self_attr.keys()) != set(other_attr.keys())):
-						viol_attr = attr
-						eq = False
-					elif is_dict(self_attr):
-						for k, v in self_attr.items():
-							if not isclose(v or 0, other_attr[k] or 0, rel_tol=rel_tol):
-								viol_attr = attr
-								eq = False
-					elif not isclose(self_attr or 0, other_attr or 0, rel_tol=rel_tol):
-						viol_attr = attr
-						eq = False
-				elif attr in ('demand_source', 'disruption_process'):
-					# Check for None in object or object type.
-					if (getattr(self, attr) is None and getattr(other, attr) is not None) or \
-							(getattr(self, attr) is not None and getattr(other, attr) is None) or \
-							getattr(self, attr) != getattr(other, attr):
-						viol_attr = attr
-						eq = False
-				else:
-					if getattr(self, attr) != getattr(other, attr):
-						viol_attr = attr
-						eq = False
-
-		return eq
+		pass
 
 	def to_dict(self):
 		"""Convert the |class_node| object to a dict. Converts the object recursively,
@@ -1907,12 +1751,7 @@ class SupplyChainNode(object):
 			The node to remove as a successor.
 
 		"""
-		if isinstance(successor, SupplyChainNode):
-			succ_ind = successor.index
-		else:
-			succ_ind = successor
-
-		self._successor_indices.remove(succ_ind)
+		pass
 
 	def remove_predecessor(self, predecessor):
 		"""Remove ``predecessor`` from the node's set of predecessors. ``predecessor`` may
@@ -1930,12 +1769,7 @@ class SupplyChainNode(object):
 			The node to remove as a predecessor.
 
 		"""
-		if isinstance(predecessor, SupplyChainNode):
-			pred_ind = predecessor.index
-		else:
-			pred_ind = predecessor
-
-		self._predecessor_indices.remove(pred_ind)
+		pass
 
 	def get_one_successor(self):
 		"""Get one successor of the node. If the node has more than one
@@ -2152,6 +1986,5 @@ class SupplyChainNode(object):
 			Dict in which keys are old product indices and values are new product indices.
 
 		"""
-		for i in range(len(self.state_vars)):
-			self.state_vars[i].reindex_state_variables(old_to_new_dict, old_to_new_prod_dict)
+		pass
 

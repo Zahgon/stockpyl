@@ -194,51 +194,51 @@ class DisruptionProcess(object):
 
 	@property
 	def random_process_type(self):
-		return self._random_process_type
+		pass
 
 	@random_process_type.setter
 	def random_process_type(self, value):
-		self._random_process_type = value
+		pass
 
 	@property
 	def disruption_type(self):
-		return self._disruption_type
+		pass
 
 	@disruption_type.setter
 	def disruption_type(self, value):
-		self._disruption_type = value
+		pass
 
 	@property
 	def disruption_probability(self):
-		return self._disruption_probability
+		pass
 
 	@disruption_probability.setter
 	def disruption_probability(self, value):
-		self._disruption_probability = value
+		pass
 
 	@property
 	def recovery_probability(self):
-		return self._recovery_probability
+		pass
 
 	@recovery_probability.setter
 	def recovery_probability(self, value):
-		self._recovery_probability = value
+		pass
 
 	@property
 	def disruption_state_list(self):
-		return self._disruption_state_list
+		pass
 
 	@disruption_state_list.setter
 	def disruption_state_list(self, value):
-		self._disruption_state_list = value
+		pass
 
 	@property
 	def disrupted(self):
-		return self._disrupted
+		pass
 
 	@disrupted.setter
 	def disrupted(self, value):
-		self._disrupted = value
+		pass
 		
 	# READ-ONLY PROPERTIES
 
@@ -293,16 +293,7 @@ class DisruptionProcess(object):
 		"""Check that appropriate parameters have been provided for the given
 		random process type. Raise an exception if not.
 		"""
-		if self.random_process_type not in (None, 'M', 'E'): raise AttributeError("Valid random_process_type in (None, 'M', 'E') must be provided")
-		if self.disruption_type not in (None, 'SP', 'OP', 'TP', 'RP'): raise AttributeError("Valid disruption_type in (None, 'SP', 'OP', 'TP', 'RP') must be provided")
-
-		if self.random_process_type == 'M':
-			if self.disruption_probability is None: raise AttributeError("For 'M' (Markovian) disruptions, disruption_probability must be provided")
-			if self.disruption_probability < 0 or self.disruption_probability > 1: raise AttributeError("For 'M' (Markovian) disruptions, disruption_probability must be in [0,1]")
-			if self.recovery_probability is None: raise AttributeError("For 'M' (Markovian) disruptions, recovery_probability must be provided")
-			if self.recovery_probability < 0 or self.recovery_probability > 1: raise AttributeError("For 'M' (Markovian) disruptions, recovery_probability must be in [0,1]")
-		elif self.random_process_type == 'E':
-			if self.disruption_state_list is None: raise AttributeError("For 'E' (explicit) disruptions, disruption_probability_list must be provided")
+		pass
 
 	# CONVERTING TO/FROM DICTS
 
@@ -441,15 +432,4 @@ class DisruptionProcess(object):
 		pi_down : float
 			The steady-state probability of disruption.
 		"""
-
-		if self.random_process_type == 'M':
-			pi_up = self.recovery_probability / (self.disruption_probability + self.recovery_probability)
-			pi_down = self.disruption_probability / (self.disruption_probability + self.recovery_probability)
-		elif self.random_process_type == 'E':
-			pi_down = sum(self.disruption_state_list) / len(self.disruption_state_list)
-			pi_up = 1 - pi_down
-		else:
-			pi_up = None
-			pi_down = None
-
-		return pi_up, pi_down
+		pass

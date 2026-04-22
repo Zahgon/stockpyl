@@ -77,23 +77,7 @@ def solution_cost_from_cst(tree, cst):
 		8.277916867529369
 
 	"""
-
-	cost = 0
-	for k in tree.nodes:
-
-		# Calculate net lead time.
-		nlt = net_lead_time(tree, tree.node_indices, cst)
-
-		# Calculate safety stock and holding cost.
-		safety_stock = k.demand_bound_constant * \
-					   k.net_demand_standard_deviation * \
-					   math.sqrt(nlt[k.index])
-		holding_cost = k.holding_cost * safety_stock
-
-		# Set stage_cost equal to holding cost at node_k k.
-		cost += holding_cost
-
-	return cost
+	pass
 
 
 def solution_cost_from_base_stock_levels(tree, local_bsl):
@@ -129,17 +113,7 @@ def solution_cost_from_base_stock_levels(tree, local_bsl):
 		8.27
 
 	"""
-
-	cost = 0
-	for k in tree.nodes:
-		# Calculate safety stock and holding cost.
-		safety_stock = local_bsl[k.index] - k.net_demand_mean
-		holding_cost = k.holding_cost * safety_stock
-
-		# Set stage_cost equal to holding cost at node_k.
-		cost += holding_cost
-
-	return cost
+	pass
 
 
 def inbound_cst(tree, node_index, cst):
@@ -177,29 +151,7 @@ def inbound_cst(tree, node_index, cst):
 		10
 
 	"""
-
-	# Determine whether n is singleton or iterable.
-	if is_iterable(node_index):
-		n_is_iterable = True
-	else:
-		# n is a singleton; replace it with a list.
-		node_index = [node_index]
-		n_is_iterable = False
-
-	# Build dict of SI values.
-	SI = {}
-	for k in node_index:
-		# Determine inbound CST (= max of CST for all predecessors, and external
-		# inbound CST).
-		k_node = tree.nodes_by_index[k]
-		SI[k] = k_node.external_inbound_cst
-		if len(k_node.predecessor_indices()) > 0:
-			SI[k] = max(SI[k], np.max([cst[i] for i in k_node.predecessor_indices()]))
-
-	if n_is_iterable:
-		return SI
-	else:
-		return SI[node_index[0]]
+	pass
 
 
 def net_lead_time(tree, node_index, cst):
@@ -236,28 +188,7 @@ def net_lead_time(tree, node_index, cst):
 		{1: 35, 2: 35, 3: 0, 4: 0, 5: 0, 6: 0}
 
 	"""
-
-	# Determine whether n is singleton or iterable.
-	if is_iterable(node_index):
-		n_is_iterable = True
-	else:
-		# n is a singleton; replace it with a list.
-		node_index = [node_index]
-		n_is_iterable = False
-
-	# Get inbound CSTs.
-	SI = inbound_cst(tree, node_index, cst)
-
-	# Determine NLTs.
-	nlt = {}
-	for k in node_index:
-		# Determine NLT.
-		nlt[k] = SI[k] + tree.nodes_by_index[k].processing_time - cst[k]
-
-	if n_is_iterable:
-		return nlt
-	else:
-		return nlt[node_index[0]]
+	pass
 
 
 def cst_to_base_stock_levels(tree, node_index, cst):
@@ -294,27 +225,7 @@ def cst_to_base_stock_levels(tree, node_index, cst):
 		{1: 2.4494897427831783, 3: 1.4142135623730951, 2: 1.0, 4: 0.0}
 
 	"""
-
-	# Determine whether n is singleton or iterable.
-	if is_iterable(node_index):
-		n_is_iterable = True
-	else:
-		# n is a singleton; replace it with a list.
-		node_index = [node_index]
-		n_is_iterable = False
-
-	# Calculate net lead times and safety stock levels.
-	nlt = net_lead_time(tree, node_index, cst)
-	ss = safety_stock_levels(tree, node_index, cst)
-
-	base_stock_level = {}
-	for k in node_index:
-		base_stock_level[k] = tree.nodes_by_index[k].net_demand_mean * nlt[k] + ss[k]
-
-	if n_is_iterable:
-		return base_stock_level
-	else:
-		return base_stock_level[node_index[0]]
+	pass
 
 
 def safety_stock_levels(tree, node_index, cst):
@@ -351,26 +262,4 @@ def safety_stock_levels(tree, node_index, cst):
 		{1: 2.4494897427831783, 3: 1.4142135623730951, 2: 1.0, 4: 0.0}
 
 	"""
-
-	# Determine whether n is singleton or iterable.
-	if is_iterable(node_index):
-		n_is_iterable = True
-	else:
-		# n is a singleton; replace it with a list.
-		node_index = [node_index]
-		n_is_iterable = False
-
-	# Calculate net lead times.
-	nlt = net_lead_time(tree, node_index, cst)
-
-	safety_stock_level = {}
-	for k in node_index:
-		node_k = tree.nodes_by_index[k]
-		safety_stock_level[k] = node_k.demand_bound_constant * \
-						  node_k.net_demand_standard_deviation * \
-						  math.sqrt(nlt[k])
-
-	if n_is_iterable:
-		return safety_stock_level
-	else:
-		return safety_stock_level[node_index[0]]
+	pass

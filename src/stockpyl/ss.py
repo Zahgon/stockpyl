@@ -117,59 +117,7 @@ def s_s_cost_discrete(reorder_point, order_up_to_level, holding_cost,
 		8.034111561471642
 
 	"""
-
-	# Check parameters.
-	if not is_integer(reorder_point): raise ValueError("reorder_point must be an integer")
-	if not is_integer(order_up_to_level): raise ValueError("order_up_to_level must be an integer")
-	if holding_cost <= 0: raise ValueError("holding_cost must be positive")
-	if stockout_cost <= 0: raise ValueError("stockout_cost must be positive")
-	if fixed_cost <= 0: raise ValueError("fixed_cost must be positive")
-	if demand_mean is not None and demand_mean < 0: raise ValueError("demand_mean must be non-negative (or None)")
-	if demand_hi is not None and (demand_hi < 0 or not is_integer(demand_hi)):
-		raise ValueError("demand_hi must be a non-negative integer (or None)")
-	if demand_pmf is not None and \
-		(not is_list(demand_pmf) or len(demand_pmf) != demand_hi+1):
-		raise ValueError("demand_pmf must be a list of length demand_hi+1 (or None)")
-
-	# Determine demand pmf to use based on use_poisson.
-	if use_poisson:
-		# We only need values up through S-s.
-		pmf = poisson.pmf(range(int(order_up_to_level) - int(reorder_point)), demand_mean)
-	else:
-		pmf = demand_pmf
-
-	# Calculate m(.) function.
-	m = np.zeros(int(order_up_to_level) - int(reorder_point))
-	m[0] = 1.0 / (1 - pmf[0])
-	for j in range(1, int(order_up_to_level) - int(reorder_point)):
-		m[j] = m[0] * np.sum([pmf[l] * m[j-l] for l in range(1, j+1)])
-		# old (incorrect) method:
-		# m[j] = np.sum([pmf[d] * m[j-d] for d in range(j+1)])
-
-	# Calculate M(.) function.
-	M = np.zeros(int(order_up_to_level) - int(reorder_point) + 1)
-	M[0] = 0
-	for j in range(1, int(order_up_to_level) - int(reorder_point) + 1):
-		M[j] = M[j-1] + m[j-1]
-
-	# Calculate g(s,S).
-	cost = fixed_cost
-	for d in range(int(order_up_to_level) - int(reorder_point)):
-		if use_poisson:
-			cost += m[d] * newsvendor_poisson_cost(order_up_to_level - d,
-				holding_cost=holding_cost,
-				stockout_cost=stockout_cost,
-				demand_mean=demand_mean)
-		else:
-			cost += m[d] * newsvendor_discrete(
-				holding_cost=holding_cost,
-				stockout_cost=stockout_cost,
-				demand_distrib=None,
-				demand_pmf={n: demand_pmf[n] for n in range(demand_hi)},
-				base_stock_level=order_up_to_level - d)[1]
-	cost /= M[int(order_up_to_level)-int(reorder_point)]
-
-	return cost
+	pass
 
 
 def s_s_discrete_exact(holding_cost, stockout_cost, fixed_cost, use_poisson,
@@ -243,115 +191,7 @@ def s_s_discrete_exact(holding_cost, stockout_cost, fixed_cost, use_poisson,
 		(4.0, 10.0, 8.034111561471642)
 
 	"""
-
-	# Check parameters.
-	if holding_cost <= 0: raise ValueError("holding_cost must be positive")
-	if stockout_cost <= 0: raise ValueError("stockout_cost must be positive")
-	if fixed_cost <= 0: raise ValueError("fixed_cost must be positive")
-	if demand_mean is not None and demand_mean < 0: raise ValueError("demand_mean must be non-negative (or None)")
-	if demand_hi is not None and (demand_hi < 0 or not is_integer(demand_hi)):
-		raise ValueError("demand_hi must be a non-negative integer (or None)")
-	if demand_pmf is not None and \
-		(not is_list(demand_pmf) or len(demand_pmf) != demand_hi+1):
-		raise ValueError("demand_pmf must be a list of length demand_hi+1 (or None)")
-
-	# Determine y^*.
-	if use_poisson:
-		demand_pmf_dict = None
-		y_star, _ = newsvendor_poisson(holding_cost, stockout_cost, demand_mean)
-	else:
-		demand_pmf_dict = {d: demand_pmf[d] for d in range(demand_hi+1)}
-		y_star, _ = newsvendor_discrete(holding_cost, stockout_cost,
-										demand_pmf=demand_pmf_dict)
-
-	# Initialize.
-	S0 = y_star
-	s = y_star
-
-	# Find s(S0).
-	done = False
-	while not done:
-		s -= 1
-		if use_poisson:
-			gs = newsvendor_poisson_cost(s, holding_cost, stockout_cost, demand_mean)
-		else:
-			gs = newsvendor_discrete(holding_cost, stockout_cost,
-									 demand_pmf=demand_pmf_dict,
-									 base_stock_level=s)[1]
-		gsS0 = s_s_cost_discrete(s, S0, holding_cost, stockout_cost, fixed_cost,
-							 use_poisson, demand_mean, demand_hi, demand_pmf)
-		if gsS0 <= gs:
-			done = True
-
-	# Set s0.
-	s0 = s
-
-	# Initialize incumbent and cost.
-	S_hat = S0
-	s_hat = s0
-	g_hat = s_s_cost_discrete(s_hat, S_hat, holding_cost, stockout_cost,
-							  fixed_cost, use_poisson, demand_mean, demand_hi,
-							  demand_pmf)
-
-	# Choose next order-up-to level to consider.
-	S = S_hat + 1
-
-	# Loop through S values.
-	if use_poisson:
-		gS = newsvendor_poisson_cost(S, holding_cost, stockout_cost, demand_mean)
-	else:
-		gS = newsvendor_discrete(holding_cost, stockout_cost,
-								 demand_pmf=demand_pmf_dict,
-								 base_stock_level=S)[1]
-	while gS <= g_hat:
-
-		# Check for improvement.
-		gsS = s_s_cost_discrete(s_hat, S, holding_cost, stockout_cost, fixed_cost,
-							 use_poisson, demand_mean, demand_hi, demand_pmf)
-		if gsS < g_hat:
-
-			# Update incumbent S.
-			S_hat = S
-			if use_poisson:
-				gs = newsvendor_poisson_cost(s+1, holding_cost, stockout_cost,
-											 demand_mean)
-			else:
-				gs = newsvendor_discrete(holding_cost, stockout_cost,
-										 demand_pmf=demand_pmf_dict,
-										 base_stock_level=s+1)[1]
-			while s_s_cost_discrete(s, S_hat, holding_cost, stockout_cost,
-									fixed_cost, use_poisson, demand_mean,
-									demand_hi, demand_pmf) <= gs:
-				s += 1
-				if use_poisson:
-					gs = newsvendor_poisson_cost(s + 1, holding_cost, stockout_cost,
-												 demand_mean)
-				else:
-					gs = newsvendor_discrete(holding_cost, stockout_cost,
-											 demand_pmf=demand_pmf_dict,
-											 base_stock_level=s+1)[1]
-
-			# Update incumbent s and g.
-			s_hat = s
-			g_hat = s_s_cost_discrete(s_hat, S_hat, holding_cost, stockout_cost,
-									  fixed_cost, use_poisson, demand_mean,
-									  demand_hi, demand_pmf)
-
-		# Try next order-up-to level.
-		S += 1
-		if use_poisson:
-			gS = newsvendor_poisson_cost(S, holding_cost, stockout_cost,
-										 demand_mean)
-		else:
-			gS = newsvendor_discrete(holding_cost, stockout_cost,
-									 demand_pmf=demand_pmf_dict,
-									 base_stock_level=S)[1]
-
-	s = s_hat
-	S = S_hat
-	g = g_hat
-
-	return s, S, g
+	pass
 
 
 def s_s_power_approximation(holding_cost, stockout_cost, fixed_cost,
@@ -423,21 +263,4 @@ def s_s_power_approximation(holding_cost, stockout_cost, fixed_cost,
 		(40.19461695647407, 74.29017010980579)
 
 	"""
-
-	# Check that parameters are positive/non-negative.
-	if holding_cost <= 0: raise ValueError("holding_cost must be positive")
-	if stockout_cost <= 0: raise ValueError("stockout_cost must be positive")
-	if fixed_cost <= 0: raise ValueError("fixed_cost must be positive")
-	if demand_mean < 0: raise ValueError("mean must be non-negative")
-	if demand_sd < 0: raise ValueError("demand_sd must be non-negative")
-
-	# Calculate Q and z.
-	Q = 1.30 * (demand_mean**0.494) * (fixed_cost / holding_cost)**0.506 \
-		* (1 + (demand_sd / demand_mean)**2)**0.116
-	z = math.sqrt((Q / demand_sd) * (holding_cost / stockout_cost))
-
-	# Calculate s and S.
-	s = 0.973 * demand_mean + demand_sd * ((0.183 / z) + 1.063 - 2.192*z)
-	S = s + Q
-
-	return s, S
+	pass

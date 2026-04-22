@@ -92,33 +92,7 @@ def r_q_cost(reorder_point, order_quantity, holding_cost, stockout_cost,
 		78.07116250928294
 
 	"""
-
-	# Check that parameters are positive/non-negative.
-	if order_quantity <= 0: raise ValueError("order_quantity must be positive")
-	if holding_cost <= 0: raise ValueError("holding_cost must be positive")
-	if stockout_cost <= 0: raise ValueError("stockout_cost must be positive")
-	if fixed_cost <= 0: raise ValueError("fixed_cost must be positive")
-	if demand_mean < 0: raise ValueError("mean must be non-negative")
-	if demand_sd < 0: raise ValueError("demand_sd must be non-negative")
-	if lead_time < 0: raise ValueError("lead_time must be non-negative")
-
-	# Calculate mu and sigma (mean and SD of lead-time demand).
-	mu = demand_mean * lead_time
-	sigma = demand_sd * math.sqrt(lead_time)
-
-	# Build newsvendor cost function. (Note: lead_time=0 in newsvendor even
-	# though LT in (r,Q) <> 0.)
-	newsvendor_cost = lambda S: newsvendor_normal_cost(S, holding_cost, stockout_cost,
-												  mu, sigma, lead_time=0)
-
-	# Calculate integral of g(.) function.
-	g_int = integrate.quad(newsvendor_cost, reorder_point,
-						   reorder_point + order_quantity)[0]
-
-	# Calculate (r,Q) cost.
-	cost = (fixed_cost * demand_mean + g_int) / order_quantity
-
-	return cost
+	pass
 
 
 def r_q_optimal_r_for_q(order_quantity, holding_cost, stockout_cost,
@@ -179,48 +153,7 @@ def r_q_optimal_r_for_q(order_quantity, holding_cost, stockout_cost,
 		129.4272799263067
 
 	"""
-
-	# Check that parameters are positive/non-negative.
-	if order_quantity <= 0: raise ValueError("order_quantity must be positive")
-	if holding_cost <= 0: raise ValueError("holding_cost must be positive")
-	if stockout_cost <= 0: raise ValueError("stockout_cost must be positive")
-	if demand_mean < 0: raise ValueError("mean must be non-negative")
-	if demand_sd < 0: raise ValueError("demand_sd must be non-negative")
-	if lead_time < 0: raise ValueError("lead_time must be non-negative")
-
-	# Calculate mu and sigma (mean and SD of lead-time demand).
-	mu = demand_mean * lead_time
-	sigma = demand_sd * math.sqrt(lead_time)
-
-	# Find S^* (= minimizer of g(.)).
-	S, _ = newsvendor_normal(holding_cost, stockout_cost, mu, sigma)
-
-	# Initialize bounds and midpoint for bisection search.
-	r_lo = S - 5 * order_quantity  
-	r_hi = S
-	r = (r_lo + r_hi) / 2
-
-	# Calculate g(r) and g(r+Q).
-	gr = newsvendor_normal_cost(r, holding_cost, stockout_cost, mu, sigma)
-	grQ = newsvendor_normal_cost(r+order_quantity, holding_cost, stockout_cost, mu, sigma)
-
-	# Bisection search.
-	while abs(gr - grQ) > tol:
-
-		# Update bounds.
-		if gr < grQ:
-			r_hi = r
-		else:
-			r_lo = r
-
-		# Update r.
-		r = (r_lo + r_hi) / 2
-
-		# Calculate g(r) and g(r+Q).
-		gr = newsvendor_normal_cost(r, holding_cost, stockout_cost, mu, sigma)
-		grQ = newsvendor_normal_cost(r+order_quantity, holding_cost, stockout_cost, mu, sigma)
-
-	return r
+	pass
 
 
 def r_q_eil_approximation(holding_cost, stockout_cost, fixed_cost,
@@ -300,46 +233,7 @@ def r_q_eil_approximation(holding_cost, stockout_cost, fixed_cost,
 		(213.97044213580244, 318.5901810768729, 95.45114022285196)
 
 	"""
-
-	# Check that parameters are positive/non-negative.
-	if holding_cost <= 0: raise ValueError("holding_cost must be positive")
-	if stockout_cost <= 0: raise ValueError("stockout_cost must be positive")
-	if fixed_cost <= 0: raise ValueError("fixed_cost must be positive")
-	if demand_mean < 0: raise ValueError("mean must be non-negative")
-	if demand_sd < 0: raise ValueError("demand_sd must be non-negative")
-	if lead_time < 0: raise ValueError("lead_time must be non-negative")
-
-	# Calculate mu and sigma (mean and SD of lead-time demand).
-	mu = demand_mean * lead_time
-	sigma = demand_sd * math.sqrt(lead_time)
-
-	# Initialize: Q = EOQ, r = 0.
-	Q, _ = economic_order_quantity(fixed_cost, holding_cost, demand_mean)
-	r = 0
-	Q_prev = float("inf")
-	r_prev = float("inf")
-
-	# Loop until Q and r are within tolerance.
-	while abs(Q - Q_prev) > tol or abs(r - r_prev) > tol:
-
-		# Remember previous values.
-		Q_prev = Q
-		r_prev = r
-
-		# Solve for r.
-		r = norm.ppf(1 - Q * holding_cost / (stockout_cost * demand_mean),
-					 mu, sigma)
-
-		# Solve for Q.
-		loss, _ = lf.normal_loss(r, mu, sigma)
-		Q = math.sqrt(2 * demand_mean * (fixed_cost + stockout_cost * loss) / holding_cost)
-
-	# Calculate approximate expected cost per unit time.
-	loss, _ = lf.normal_loss(r, mu, sigma)
-	cost = holding_cost * (r - mu + Q/2) + fixed_cost * demand_mean / Q \
-		   + stockout_cost * demand_mean * loss / Q
-
-	return r, Q, cost
+	pass
 
 
 def r_q_eoqb_approximation(holding_cost, stockout_cost, fixed_cost,
@@ -408,26 +302,7 @@ def r_q_eoqb_approximation(holding_cost, stockout_cost, fixed_cost,
 		(128.63781442427097, 308.5737801203754)
 
 	"""
-
-	# Check that parameters are positive/non-negative.
-	if holding_cost <= 0: raise ValueError("holding_cost must be positive")
-	if stockout_cost <= 0: raise ValueError("stockout_cost must be positive")
-	if fixed_cost <= 0: raise ValueError("fixed_cost must be positive")
-	if demand_mean < 0: raise ValueError("mean must be non-negative")
-	if demand_sd < 0: raise ValueError("demand_sd must be non-negative")
-	if lead_time < 0: raise ValueError("lead_time must be non-negative")
-
-	# Calculate EOQB.
-	Q, _, _ = economic_order_quantity_with_backorders(fixed_cost, holding_cost,
-													  stockout_cost,
-													  demand_mean)
-
-	# Calculate r(Q).
-	r = r_q_optimal_r_for_q(Q, holding_cost, stockout_cost, demand_mean,
-							demand_sd,
-							lead_time)
-
-	return r, Q
+	pass
 
 
 def r_q_eoqss_approximation(holding_cost, stockout_cost, fixed_cost,
@@ -485,26 +360,7 @@ def r_q_eoqss_approximation(holding_cost, stockout_cost, fixed_cost,
 		(190.3369965715624, 304.0467800264368)
 
 	"""
-
-	# Check that parameters are positive/non-negative.
-	if holding_cost <= 0: raise ValueError("holding_cost must be positive")
-	if stockout_cost <= 0: raise ValueError("stockout_cost must be positive")
-	if fixed_cost <= 0: raise ValueError("fixed_cost must be positive")
-	if demand_mean < 0: raise ValueError("mean must be non-negative")
-	if demand_sd < 0: raise ValueError("demand_sd must be non-negative")
-	if lead_time < 0: raise ValueError("lead_time must be non-negative")
-
-	# Calculate mu and sigma (mean and SD of lead-time demand).
-	mu = demand_mean * lead_time
-	sigma = demand_sd * math.sqrt(lead_time)
-
-	# Calculate EOQ.
-	Q, _ = economic_order_quantity(fixed_cost, holding_cost, demand_mean)
-
-	# Calculate r(Q).
-	r, _ = newsvendor_normal(holding_cost, stockout_cost, mu, sigma)
-
-	return r, Q
+	pass
 
 
 def r_q_loss_function_approximation(holding_cost, stockout_cost, fixed_cost,
@@ -577,43 +433,7 @@ def r_q_loss_function_approximation(holding_cost, stockout_cost, fixed_cost,
 		(126.8670634479628, 328.4491421980451)
 
 	"""
-
-	# Check that parameters are positive/non-negative.
-	if holding_cost <= 0: raise ValueError("holding_cost must be positive")
-	if stockout_cost <= 0: raise ValueError("stockout_cost must be positive")
-	if fixed_cost <= 0: raise ValueError("fixed_cost must be positive")
-	if demand_mean < 0: raise ValueError("mean must be non-negative")
-	if demand_sd < 0: raise ValueError("demand_sd must be non-negative")
-	if lead_time < 0: raise ValueError("lead_time must be non-negative")
-
-	# Calculate mu and sigma (mean and SD of lead-time demand).
-	mu = demand_mean * lead_time
-	sigma = demand_sd * math.sqrt(lead_time)
-
-	# Initialize: Q = EOQ, r = 0.
-	Q, _ = economic_order_quantity(fixed_cost, holding_cost, demand_mean)
-	r = 0
-	Q_prev = float("inf")
-	r_prev = float("inf")
-
-	# Loop until Q and r are within tolerance.
-	while abs(Q - Q_prev) > tol or abs(r - r_prev) > tol:
-
-		# Remember previous values.
-		Q_prev = Q
-		r_prev = r
-
-		# Solve for r.
-		rhs = holding_cost * Q / (holding_cost + stockout_cost)
-		fun = lambda y: lf.normal_loss(y, mu, sigma)[0] - rhs
-		r = fsolve(fun, r_prev)[0]
-
-		# Solve for Q.
-		loss2, _ = lf.normal_second_loss(r, mu, sigma)
-		Q = math.sqrt(2 * (fixed_cost * demand_mean +
-						 (holding_cost + stockout_cost) * loss2) / holding_cost)
-
-	return r, Q
+	pass
 
 
 def r_q_cost_poisson(reorder_point, order_quantity, holding_cost, stockout_cost,
@@ -675,29 +495,7 @@ def r_q_cost_poisson(reorder_point, order_quantity, holding_cost, stockout_cost,
 		107.92358063314975
 
 	"""
-
-	# Check that parameters are positive/non-negative.
-	if order_quantity < 0 or not is_integer(order_quantity): raise ValueError("order_quantity must be a positive integer")
-	if not is_integer(reorder_point): raise ValueError("reorder_point must be an integer")
-	if holding_cost <= 0: raise ValueError("holding_cost must be positive")
-	if stockout_cost <= 0: raise ValueError("stockout_cost must be positive")
-	if fixed_cost <= 0: raise ValueError("fixed_cost must be positive")
-	if demand_mean < 0: raise ValueError("mean must be non-negative")
-	if lead_time < 0: raise ValueError("lead_time must be non-negative")
-
-	# Calculate mu (mean lead-time demand).
-	mu = demand_mean * lead_time
-
-	# Determine range of y in sum.
-	y_range = range(int(reorder_point)+1, int(reorder_point+order_quantity)+1)
-
-	# Calculate cost.
-	cost = fixed_cost * demand_mean
-	for y in y_range:
-		cost += newsvendor_poisson_cost(y, holding_cost, stockout_cost, mu)
-	cost /= order_quantity
-
-	return cost
+	pass
 
 
 def r_q_poisson_exact(holding_cost, stockout_cost, fixed_cost,
@@ -763,64 +561,6 @@ def r_q_poisson_exact(holding_cost, stockout_cost, fixed_cost,
 		(3, 5, 107.92358063314975)
 
 	"""
-
-	# Check that parameters are positive/non-negative.
-	if holding_cost <= 0: raise ValueError("holding_cost must be positive")
-	if stockout_cost <= 0: raise ValueError("stockout_cost must be positive")
-	if fixed_cost <= 0: raise ValueError("fixed_cost must be positive")
-	if demand_mean < 0: raise ValueError("mean must be non-negative")
-	if lead_time < 0: raise ValueError("lead_time must be non-negative")
-
-	# Calculate alpha.
-	alpha = stockout_cost / (stockout_cost + holding_cost)
-
-	# Calculate mu (mean lead-time demand).
-	mu = demand_mean * lead_time
-
-	# Find S*.
-	S = 0
-	while poisson.cdf(S, mu) < alpha:
-		S += 1
-
-	# Initialization.
-	Q = 1
-	r = S - 1
-	g = r_q_cost_poisson(r, Q, holding_cost, stockout_cost, fixed_cost,
-						 demand_mean, lead_time)
-
-	# Main loop.
-	done = False
-	while not done:
-
-		# Remember previous cost and r.
-		g_prev = g
-		r_prev = r
-
-		# Calculate g(r) and g(r+Q+1).
-		g_r = newsvendor_poisson_cost(r, holding_cost, stockout_cost, mu)
-		g_rQ1 = newsvendor_poisson_cost(r+Q+1, holding_cost, stockout_cost, mu)
-
-		# Determine r(Q+1).
-		if g_r < g_rQ1:
-			r -= 1
-		# (else r = r)
-
-		# Calculate new cost.
-		g = r_q_cost_poisson(r, Q + 1, holding_cost, stockout_cost, fixed_cost,
-							 demand_mean, lead_time)
-
-		# Termination check.
-		if g > g_prev:
-			# Done.
-			done = True
-		else:
-			# Increment Q.
-			Q += 1
-
-	# Return r_prev, Q, and g_prev.
-	r = r_prev
-	g = g_prev
-
-	return r, Q, g
+	pass
 
 

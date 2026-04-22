@@ -1112,33 +1112,4 @@ def run_multiple_trials(network, num_trials, num_periods, rand_seed=None, progre
 	sem_cost : float
 		Standard error of average cost per period across all trials.
 	"""
-
-	# Initialize list of average costs.
-	average_costs = []
-
-	# Initialize progress bar. (If not requested, then this will disable it.)
-	pbar = tqdm(total=num_trials, disable=not progress_bar)
-
-	# Initialize random number generator seed. The idea for now is to initialize
-	# it with rand_seed (which is possibly None); then, for each trial, initialize it by generating a
-	# randint. This is because calling np.random.seed(None) is very slow
-	# (it was the bottleneck of the simulation when running multiple trials)
-	# so I'm generating seeds pseudo-randomly. Not sure this is the best approach.
-	np.random.seed(rand_seed)
-
-	# Run trials.
-	for t in range(num_trials):
-		# Update progress bar.
-		pbar.update()
-
-		total_cost = simulation(network, num_periods, rand_seed=np.random.randint(1, 10000), progress_bar=False)
-		average_costs.append(total_cost / num_periods)
-
-	# Close progress bar.
-	pbar.close()
-
-	# Calculate mean and SEM of average cost.
-	mean_cost = float(np.mean(average_costs))
-	sem_cost = float(stats.sem(average_costs, ddof=0))
-
-	return mean_cost, sem_cost
+	pass

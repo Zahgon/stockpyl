@@ -111,51 +111,6 @@ def wagner_whitin(num_periods, holding_cost, fixed_cost, demand, purchase_cost=0
 		[0, 3, 5, 5, 5]
 
 	"""
-	# Check that parameters are non-negative.
-	if not np.all(np.array(holding_cost) >= 0): raise ValueError("holding_cost must be non-negative")
-	if not np.all(np.array(fixed_cost) >= 0): raise ValueError("fixed_cost must be non-negative")
-	if not np.all(np.array(demand) >= 0): raise ValueError("demand must be non-negative")
-	if not np.all(np.array(purchase_cost) >= 0): raise ValueError("purchase_cost must be non-negative")
-
-	# Replace scalar parameters with lists (multiple copies of scalar).
-	holding_cost = ensure_list_for_time_periods(holding_cost, num_periods)
-	fixed_cost = ensure_list_for_time_periods(fixed_cost, num_periods)
-	demand = ensure_list_for_time_periods(demand, num_periods)
-	purchase_cost = ensure_list_for_time_periods(purchase_cost, num_periods)
-
-	# Allocate solution arrays.
-	theta = np.zeros(num_periods+2)
-	next_order_periods = [0] * (num_periods+1)
-
-	# Loop backwards through periods.
-	for t in range(num_periods, 0, -1):
-
-		# Loop through possible next order periods.
-		best_cost = BIG_FLOAT
-		for ss in range(t+1, num_periods+2):
-			# Calculate cost if next order is in period ss.
-			cost = fixed_cost[t] * (sum(demand[i] for i in range(t, ss)) > 0) # 0 fixed/setup cost if demand is 0
-			for i in range(t, ss):
-				cost += purchase_cost[t] * demand[i] + holding_cost[t] * (i - t) * demand[i]
-			cost += theta[ss]
-
-			# Compare to best cost.
-			if cost < best_cost:
-				best_cost = cost
-				best_s = ss
-
-		# Set theta and next_order_periods.
-		theta[t] = best_cost
-		next_order_periods[t] = best_s
-
-	# Determine optimal order quantities.
-	order_quantities = [0] * (num_periods+1)
-	t = 1
-	while t <= num_periods:
-		order_quantities[t] = np.sum(demand[t:next_order_periods[t]])
-		t = next_order_periods[t]
-	cost = theta[1]
-
-	return order_quantities, cost, theta, next_order_periods
+	pass
 
 
